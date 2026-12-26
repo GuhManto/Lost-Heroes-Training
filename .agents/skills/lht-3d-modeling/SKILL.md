@@ -1,0 +1,26 @@
+---
+name: lht-3d-modeling
+description: "Use no Lost Heroes Training para criar ou revisar modelos 3D originais no Blender, preparar malhas, materiais, pivôs e exportações FBX ou GLB e validar importação real no Roblox Studio."
+---
+
+# Modelagem e transferência de assets
+
+## Objetivo e uso
+Produza um modelo editável e verifique a fidelidade entre programas no escopo solicitado. Em revisão, inspecione sem modificar. Prevalece a decisão explícita mais recente do responsável. Esta skill não libera etapas futuras.
+
+## Procedimento
+1. Pelo Blender MCP, consulte get_addon_status e get_scene_info. Confira arquivo, cena, seleção, modo e alterações não salvas. Isole o trabalho e preserve os originais. Use nomes inéditos e restaure a cena anterior. Confirme referências visuais aprovadas, função, tamanho em studs e frente.
+2. Defina orçamento por categoria antes de detalhar. Para adereços repetidos e vegetação, estime triângulos por unidade × cópias visíveis, materiais e transparência. Para estruturas modulares, estime por trecho e por vista. Para peças de destaque, preserve a silhueta na distância de câmera prevista. Para personagens, acrescente deformação, ossos e animações simultâneas. Registre meta numérica proposta e custo agregado, valide com medições e confira limites atuais do tipo de asset no Creator Hub.
+3. Modele de forma convencional ou procedural com recursos nativos. Agrupe peças por função e material, com nomes estáveis entre programas. Remova faces internas dispensáveis, vértices soltos e degenerações. Inspecione normais, bordas, triangulação, transformações e pivô. Para objetos apoiados, considere a origem na base. Verifique UVs, densidade, costuras e texturas quando usadas.
+4. Use look para conferir frente, perfil e vista de jogo. Corrija e reavalie. Salve o .blend editável, preserve versões de exportação e exporte somente os objetos previstos. Para props estáticos, teste FBX Unit Scale, fator 1, frente −Z e vertical Y. Para GLB use glTF 2.0 com Y para cima, materiais e normais. Confira dimensões e conteúdo dos arquivos.
+5. No Studio, identifique a experiência separada de teste. Se o MCP exigir upload, use o importador nativo com Upload to Roblox desmarcado. Se não for possível garantir o modo local, interrompa essa operação. Confirme MeshParts reais, escala junto ao avatar, orientação, pivô, hierarquia e aparência antes de ajustar. Não simule importação com Parts.
+6. Separe geometria visual de colisão quando útil. Para decoração estática, confira Anchored, CanCollide, CanQuery, CanTouch e CollisionFidelity. Teste percursos, raios e quedas com trajetória observada em Play. Compare capturas antes e depois das correções e reabra a experiência local.
+
+## Evidência da Etapa 08.5A
+O Prisma da Maré teve 844 vértices, 1.504 triângulos, oito objetos de malha, seis materiais, oito MeshParts e altura de seis studs. A meta de 2.000 triângulos valeu apenas para esse experimento. O FBX chegou cinza em Plastic. Foi preciso reaplicar Slate, Metal, SmoothPlastic e Neon no Studio. Neon sozinho não ilumina o entorno como uma luz. Exportou-se GLB sem validar a transferência de materiais. Raios e quedas curtas passaram, a queda alta foi inconclusiva. A reabertura funcionou na mesma máquina. Portabilidade e disponibilidade em produção seguem desconhecidas.
+
+## Restrições
+Não utilize serviços pagos ou assets externos, publique ou envie assets permanentemente sem aprovação. Não sobrescreva fontes. Não trate um ID numérico local como comprovação de disponibilidade em outra máquina.
+
+## Validação e entrega
+Informe caminhos, tamanhos, configurações, estatísticas por malha e conjunto, orçamento versus medição, capturas comparáveis, correções, colisões, lacunas e estado das cenas. Distinga exportado, importado localmente e verificado em outro ambiente.
