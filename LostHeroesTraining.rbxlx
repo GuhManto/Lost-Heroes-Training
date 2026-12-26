@@ -8840,6 +8840,7 @@ zNLfaoZA///+//PAj5CH]]></BinaryString>
 					<ProtectedString name="Source"><![CDATA[--!strict
 local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
 local shared = game:GetService("ReplicatedStorage").Heroes
+local Subclasses = require(shared:WaitForChild("SubclassCatalog"))
 local Stats = require(shared:WaitForChild("HeroStatsService"))
 local Progression = require(shared:WaitForChild("ProgressionConfig"))
 local Cards = {}
@@ -8956,6 +8957,19 @@ function Cards.create(list: ScrollingFrame, definition: Catalog.Definition, hero
 		fill.Parent = track
 		round(fill, 5)
 		stats(card, Stats.forHero(hero))
+		local spec = Subclasses.resolve(definition.Class, definition.Subclass)
+		if spec then
+			local block = Instance.new("Frame")
+			block.Name = "Specialization"
+			block.BackgroundColor3 = INK
+			block.Parent = card
+			round(block, 10)
+			label(block, "Subclass", spec.Name .. "  ·  Passiva de combate", 10, 5, 18, 12, color)
+			label(block, "Passive", spec.Passive, 10, 24, 22, 15, WHITE)
+			local detail = label(block, "Condition", spec.Description, 10, 47, 68, 13, MUTED)
+			detail.Font = Enum.Font.Gotham
+			detail.TextYAlignment = Enum.TextYAlignment.Top
+		end
 	else
 		local description = label(card, "Description", definition.Description, PAD, 70, 54, 15, MUTED)
 		description.Font = Enum.Font.Gotham
@@ -8980,11 +8994,22 @@ end
 function Cards.layout(list: ScrollingFrame, cards: {Frame}, inventory: boolean)
 	local width = list.AbsoluteSize.X - 6
 	-- Em paisagem, a área rolável pode ter menos altura do que o cartão vertical.
-	local wide = inventory and width >= 546 and list.AbsoluteSize.Y < 266
+	local specialized = false
+	for _, card in cards do
+		if card:FindFirstChild("Specialization") then
+			specialized = true
+			break
+		end
+	end
+	local wide = inventory and width >= 546 and list.AbsoluteSize.Y < (if specialized then 392 else 266)
 	local columns = if not wide and width >= 568 and #cards > 1 then 2 else 1
 	local compact = columns == 2 and list.AbsoluteSize.Y < 398
 	local height = if wide then math.clamp(list.AbsoluteSize.Y, 170, 206) elseif inventory then 266 elseif compact then 129 else 194
 	local cardWidth = math.min(if wide then 660 else 430, math.floor((width - GAP * (columns - 1)) / columns))
+	local extra = if not specialized then 0 elseif wide then 94 elseif cardWidth >= 390 then 106 else 126
+	if wide and specialized then
+		height = math.clamp(list.AbsoluteSize.Y - extra, 170, 206)
+	end
 	local left = math.floor((width - columns * cardWidth - (columns - 1) * GAP) / 2) + 3
 	for index, card in cards do
 		if inventory then
@@ -9011,6 +9036,14 @@ function Cards.layout(list: ScrollingFrame, cards: {Frame}, inventory: boolean)
 			grid.Size = UDim2.fromOffset(if wide then cardWidth - leftWidth else cardWidth, 86)
 			grid.Position = if wide then UDim2.fromOffset(leftWidth, (height - 86) / 2) else UDim2.fromOffset(0, 113)
 			button.Size = UDim2.fromOffset(inner, 44)
+			button.Position = UDim2.fromOffset(PAD, height - PAD - 44 + (if wide then 0 else extra))
+			local block = card:FindFirstChild("Specialization") :: Frame?
+			if block then
+				block.Position = UDim2.fromOffset(PAD, if wide then height - 4 else 200)
+				block.Size = UDim2.fromOffset(cardWidth - 2 * PAD, extra - 8)
+				local detail = block:FindFirstChild("Condition") :: TextLabel
+				detail.Size = UDim2.new(1, -22, 1, -49)
+			end
 		end
 		local description = card:FindFirstChild("Description") :: TextLabel?
 		if description then
@@ -9033,10 +9066,10 @@ function Cards.layout(list: ScrollingFrame, cards: {Frame}, inventory: boolean)
 		end
 		local row = math.floor((index - 1) / columns)
 		local column = (index - 1) % columns
-		card.Size = UDim2.fromOffset(cardWidth, height)
-		card.Position = UDim2.fromOffset(left + column * (cardWidth + GAP), row * (height + GAP))
+		card.Size = UDim2.fromOffset(cardWidth, height + extra)
+		card.Position = UDim2.fromOffset(left + column * (cardWidth + GAP), row * (height + extra + GAP))
 	end
-	list.CanvasSize = UDim2.fromOffset(0, math.max(0, math.ceil(#cards / columns) * (height + GAP) - GAP))
+	list.CanvasSize = UDim2.fromOffset(0, math.max(0, math.ceil(#cards / columns) * (height + extra + GAP) - GAP))
 end
 
 return Cards
@@ -9700,6 +9733,17 @@ local function popup(head, amount, color)
 	Debris:AddItem(board, 0.8)
 end
 
+local function showCue(head, cue)
+	local message = cue and cue:match("|(.+)$")
+	if not message then return end
+	local board = plate(head, "Passive", 156, 26, 3.4)
+	local text = label(board, message, 16)
+	text.TextColor3 = if message:find("+", 1, true) then colors.hero else colors.gold
+	local duration = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.6)
+	TweenService:Create(text, duration, {TextTransparency = 1, TextStrokeTransparency = 1}):Play()
+	Debris:AddItem(board, 1.2)
+end
+
 local function projectile(model)
 	local point = model:GetAttribute("StrikePoint")
 	local root = model.PrimaryPart
@@ -9754,6 +9798,27 @@ local function watch(model)
 		end
 		table.insert(events, model:GetAttributeChangedSignal("Level"):Connect(updateLevel))
 		updateLevel()
+	end
+	if not enemy then
+		local bonus = label(bar, "", 12)
+		bonus.Name = "Temporary"
+		bonus.Size = UDim2.fromOffset(130, 18)
+		bonus.Position = UDim2.fromOffset(0, 36)
+		bonus.TextScaled = true
+		local limitText = Instance.new("UITextSizeConstraint")
+		limitText.MaxTextSize = 12
+		limitText.Parent = bonus
+		bonus.TextColor3 = colors.gold
+		local function update()
+			bonus.Text = model:GetAttribute("CombatBonus") or ""
+			bonus.Visible = bonus.Text ~= ""
+			bar.Size = UDim2.fromOffset(130, if bonus.Visible then 54 else 36)
+		end
+		table.insert(events, model:GetAttributeChangedSignal("CombatBonus"):Connect(update))
+		table.insert(events, model:GetAttributeChangedSignal("PassiveCue"):Connect(function()
+			showCue(head, model:GetAttribute("PassiveCue"))
+		end))
+		update()
 	end
 	local track = Instance.new("Frame")
 	track.Name = "Track"
@@ -9855,11 +9920,12 @@ game:GetService("RunService").Heartbeat:Connect(function()
 			continue
 		end
 		local y = point.Y
+		local height = bar.Size.Y.Offset
 		for _ = 1, 3 do
 			local overlap = false
 			for _, other in occupied do
-				if math.abs(point.X - other.X) < 115 and math.abs(y - other.Y) < 37 then
-					y = other.Y - 38
+				if math.abs(point.X - other.X) < 115 and math.abs(y - other.Y) < (height + other.Z) / 2 + 1 then
+					y = other.Y - (height + other.Z) / 2 - 2
 					overlap = true
 					break
 				end
@@ -9868,8 +9934,8 @@ game:GetService("RunService").Heartbeat:Connect(function()
 				break
 			end
 		end
-		bar.SizeOffset = Vector2.new(0, (point.Y - y) / 36)
-		table.insert(occupied, Vector2.new(point.X, y))
+		bar.SizeOffset = Vector2.new(0, (point.Y - y) / height)
+		table.insert(occupied, Vector3.new(point.X, y, height))
 	end
 end)
 ]]></ProtectedString>
@@ -11757,6 +11823,7 @@ export type Profile = {
 	Team: {string},
 }
 
+local Subclasses = require(script.Parent:WaitForChild("SubclassCatalog"))
 local elements: {[string]: {Name: string, Color: Color3, Icon: string}} = {
 	Fire = {Name = "Fogo", Color = Color3.fromRGB(255, 141, 98), Icon = "🔥"},
 	Water = {Name = "Água", Color = Color3.fromRGB(101, 202, 255), Icon = "💧"},
@@ -11776,6 +11843,7 @@ local definitions: {[string]: Definition} = {}
 local function register(definition: Definition)
 	assert(not definitions[definition.Id], "ID de herói repetido")
 	assert(elements[definition.Element] and classes[definition.Class], "Elemento ou classe inválida")
+	Subclasses.resolve(definition.Class, definition.Subclass)
 	definitions[definition.Id] = definition
 end
 
@@ -11939,6 +12007,84 @@ return Stats]]></ProtectedString>
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00004346</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBXDD1BE3C6A97B4F6F9F5AC73794F0D2DE">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- A definição do herói guarda apenas a chave. As descrições usam os mesmos parâmetros do servidor.
+export type Specialization = {
+	Class: string, Name: string, Passive: string, Description: string,
+	Rate: number, Radius: number, Seconds: number, Count: number, Threshold: number,
+}
+local entries: {[string]: Specialization} = {}
+local function add(id: string, class: string, name: string, passive: string,
+	values: {[string]: number}, description: string)
+	assert(not entries[id], "Subclasse repetida")
+	local rate = values.Rate or 0
+	local params = {
+		pct = math.round(rate * 100), radius = values.Radius or 0,
+		time = values.Seconds or 0, count = values.Count or 0,
+		limit = math.round((values.Threshold or 0) * 100),
+		max = math.round(rate * (values.Count or 0) * 100),
+	}
+	local line = string.gsub(description, "{(%a+)}", function(key)
+		return tostring(assert((params :: {[string]: number})[key]))
+	end)
+	entries[id] = table.freeze({
+		Class = class, Name = name, Passive = passive, Description = line,
+		Rate = rate, Radius = params.radius, Seconds = params.time,
+		Count = params.count, Threshold = values.Threshold or 0,
+	})
+end
+
+add("Marksman", "Attacker", "Atirador", "Precisão Distante", {Rate = 0.25},
+	"O dano cresce com a distância até +{pct}% no limite do alcance.")
+add("Assassin", "Attacker", "Assassino", "Alvo Isolado", {Rate = 0.30, Radius = 15},
+	"+{pct}% de dano se não houver outro hostil vivo a até {radius} studs do alvo.")
+add("Executioner", "Attacker", "Executor", "Golpe Final", {Rate = 0.35, Threshold = 0.30},
+	"+{pct}% de dano contra alvos com menos de {limit}% de vida.")
+
+add("Armored", "Defender", "Couraçado", "Armadura Inabalável", {Rate = 0.20},
+	"Após a defesa, reduz o dano recebido em {pct}%.")
+add("Regenerator", "Defender", "Regenerador", "Vitalidade Contínua", {Rate = 0.03, Seconds = 5},
+	"Enquanto vive em combate, recupera {pct}% da vida máxima a cada {time} s.")
+add("Retaliator", "Defender", "Retaliador", "Contraofensiva", {Rate = 0.20},
+	"Devolve {pct}% da vida perdida por golpe básico ao atacante.")
+
+add("Healer", "Support", "Curandeiro", "Benção Vital", {Rate = 0.10, Count = 4, Radius = 15},
+	"A cada {count} acertos, cura {pct}% da vida máxima do aliado com menor % de vida em {radius} studs ou de si se estiver só.")
+add("Amplifier", "Support", "Amplificador", "Aura de Poder", {Rate = 0.15, Radius = 15},
+	"+{pct}% de ataque para outros aliados em {radius} studs. Auras iguais não se somam.")
+add("Weakener", "Support", "Debilitador", "Fraqueza Exposta", {Rate = 0.20, Seconds = 5},
+	"Cada acerto reduz a defesa do alvo em {pct}% para sua equipe por {time} s. Renova sem acumular.")
+
+add("Frenzied", "Speedster", "Frenético", "Aceleração Crescente", {Rate = 0.05, Count = 6, Seconds = 3},
+	"+{pct}% de velocidade de ataque por acerto, até {count} vezes (+{max}%). Zera após {time} s sem acertar ou ao sair do combate.")
+add("Evasive", "Speedster", "Evasivo", "Reflexos Sobrenaturais", {Count = 5},
+	"Esquiva de cada {count}º ataque básico válido recebido em combate.")
+add("Pursuer", "Speedster", "Perseguidor", "Caçada Implacável", {Rate = 0.35},
+	"+{pct}% de velocidade de movimento ao perseguir um alvo fora do alcance.")
+
+local function resolve(class: string, key: string?): Specialization?
+	if key == nil then return nil end
+	local spec = entries[key]
+	assert(spec and spec.Class == class, "Subclasse incompatível com a classe")
+	return spec
+end
+return table.freeze({Entries = table.freeze(entries), resolve = resolve})
+]]></ProtectedString>
+					<string name="ScriptGuid">{EC65D5DE-0563-44AE-8A05-1AF6D7A9F10C}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">SubclassCatalog</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00004cf1</UniqueId>
 				</Properties>
 			</Item>
 		</Item>
@@ -13351,11 +13497,11 @@ end
 
 -- A navegação de combate compartilha caminhos e comandos com a escolta.
 -- Nunca usa a velocidade adaptativa ou o reposicionamento da escolta.
-function Movement.seek(unit: Unit, goal: Vector3, now: number, state: string, blocked: boolean)
+function Movement.seek(unit: Unit, goal: Vector3, now: number, state: string, blocked: boolean, speed: number?)
 	if unit.state ~= state then
 		Movement.stop(unit, state)
 	end
-	unit.humanoid.WalkSpeed = unit.baseSpeed
+	unit.humanoid.WalkSpeed = speed or unit.baseSpeed
 	local position = unit.root.Position
 	if horizontal(position - unit.lastPosition) >= Config.MinProgress then
 		unit.lastPosition = position
@@ -13822,26 +13968,60 @@ function Damage.display(model: Model, vitals: Vitals)
 	model:SetAttribute("HP", vitals.hp)
 end
 
-function Damage.calculate(attack: number, defense: number): number
-	local scaled = attack * Config.DefenseScale / (Config.DefenseScale + defense)
+local Passive = require(script.Parent.PassiveService)
+local Effects = require(script.Parent.CombatEffects)
+
+local function mitigate(attack: number, defense: number): number
+	return attack * Config.DefenseScale / (Config.DefenseScale + defense)
+end
+
+local function rounded(scaled: number): number
 	return math.max(Config.MinimumDamage, math.round(scaled))
 end
 
--- A aplicação é síncrona. As animações só recebem o resultado já confirmado.
-function Damage.strike(attacker, victim, now: number): (boolean, number)
+function Damage.calculate(attack: number, defense: number): number
+	return rounded(mitigate(attack, defense))
+end
+
+-- Reflexão já parte da perda real, sem segunda mitigação, piso ou novos gatilhos.
+local function apply(actor, victim, amount: number, origin: "Basic" | "Reflection"): number
+	local target = victim.vitals
+	local actual = math.min(target.hp, amount)
+	if actual <= 0 then return 0 end
+	target.hp -= actual
+	victim.unit.model:SetAttribute("HP", target.hp)
+	if origin == "Reflection" then
+		Effects.cue(actor.unit, "Retaliação " .. actual)
+	end
+	return actual
+end
+
+function Damage.strike(attacker, victim, now: number, hasHostile: ((any, number) -> boolean)?): (boolean, number, number)
 	local source = attacker.vitals
 	local target = victim.vitals
-	if source.hp <= 0 or target.hp <= 0 or now < source.nextHit or attacker.stats.AttackSpeed <= 0 then
-		return false, 0
+	local distance = (attacker.unit.root.Position - victim.unit.root.Position).Magnitude
+	if source.hp <= 0 or target.hp <= 0 or now < source.nextHit or attacker.stats.AttackSpeed <= 0
+		or attacker.stats.Range <= 0 or distance > attacker.stats.Range then
+		return false, 0, 0
 	end
-	source.nextHit = now + 1 / attacker.stats.AttackSpeed
-	local amount = Damage.calculate(attacker.stats.Attack, victim.stats.Defense)
-	local before = target.hp
-	target.hp = math.clamp(before - amount, 0, target.maximum)
-	victim.unit.model:SetAttribute("HP", target.hp)
+	local interval = 1 / attacker.stats.AttackSpeed
+	source.nextHit = now + interval
+	local attack, defense = Passive.beforeAttack(attacker, victim, distance, now, hasHostile)
+	local scaled = Passive.beforeDamage(victim, mitigate(attack, defense))
 	attacker.unit.model:SetAttribute("StrikePoint", victim.unit.root.Position)
 	attacker.unit.model:SetAttribute("LastStrike", workspace:GetServerTimeNow())
-	return target.hp == 0, before - target.hp
+	if not scaled then return false, 0, 0 end
+
+	local actual = apply(attacker, victim, rounded(scaled), "Basic")
+	local reflected = 0
+	if actual > 0 then
+		source.nextHit = now + Passive.hit(attacker, victim, now, interval)
+		local amount = Passive.retaliation(victim, actual)
+		if amount > 0 then
+			reflected = apply(victim, attacker, amount, "Reflection")
+		end
+	end
+	return target.hp == 0, actual, reflected
 end
 
 return Damage
@@ -13993,6 +14173,17 @@ function Enemies.valid(enemy)
 		and enemy.unit.humanoid.Parent == enemy.unit.model
 end
 
+-- O boneco de treino é neutro. Um hostil ocioso também impede o isolamento.
+function Enemies.hasHostileNear(target, radius: number): boolean
+	for _, other in live do
+		if other ~= target and other.stats.Attack > 0 and Enemies.valid(other)
+			and (other.unit.root.Position - target.unit.root.Position).Magnitude <= radius then
+			return true
+		end
+	end
+	return false
+end
+
 function Enemies.get(id)
 	local enemy = live[id]
 	return if Enemies.valid(enemy) then enemy else nil
@@ -14083,6 +14274,7 @@ local Config = require(script.Parent.CombatConfig)
 local Damage = require(script.Parent.DamageService)
 local Targets = require(script.Parent.TargetService)
 local Enemies = require(script.Parent.EnemyService)
+local Passive = require(script.Parent.PassiveService)
 local Combat = {}
 
 -- A vida sobrevive à troca do modelo, ao desequipamento e ao renascimento do avatar.
@@ -14100,6 +14292,10 @@ function Combat.bind(owner, unit, hero, stats)
 		return
 	end
 	owner.stats[hero.Id] = stats
+	Passive.bind(unit, hero.DefinitionId)
+	if owner.target and vitals.hp > 0 and not unit.effects then
+		Passive.start(unit, owner.target, os.clock())
+	end
 	unit.model:SetAttribute("Level", hero.Level)
 	local head = unit.model:FindFirstChild("Head")
 	local identity = head and head:FindFirstChild("Identity")
@@ -14132,6 +14328,9 @@ function Combat.cancel(owner)
 			vitals.recoverAt = now + Config.RecoverySeconds
 		end
 		local unit = owner.units[id]
+		if unit then
+			Passive.finish(unit, vitals)
+		end
 		if unit and vitals.hp > 0 then
 			Movement.stop(unit, States.Returning)
 		end
@@ -14147,6 +14346,7 @@ function Combat.select(owner, root, id)
 	if owner.target == enemy then
 		return nil
 	end
+	Combat.cancel(owner)
 	owner.nextSelection = now + Config.SwitchInterval
 	owner.target = enemy
 	owner.player:SetAttribute("CombatTarget", enemy.id)
@@ -14154,6 +14354,7 @@ function Combat.select(owner, root, id)
 		local vitals = owner.vitals[heroId]
 		if vitals.hp > 0 then
 			vitals.recoverAt = nil
+			Passive.start(unit, enemy, now)
 			Movement.stop(unit, States.MovingToTarget)
 			unit.humanoid.WalkSpeed = unit.baseSpeed
 		end
@@ -14221,9 +14422,14 @@ local function engage(actor, victim, now, bearing)
 	local aligned = not bearing or direction:Dot(radial) > 0.86
 	if visible and distance <= range and distance >= Config.MinSpacing - 0.6 and aligned then
 		Movement.face(unit, target)
-		local defeated, applied = Damage.strike(actor, victim, now)
+		if actor.owner then
+			unit.humanoid.WalkSpeed = Passive.speed(unit, false)
+		end
+		local defeated, applied, reflected = Damage.strike(actor, victim, now, Enemies.hasHostileNear)
 		if actor.owner and applied > 0 then
 			Contribution.hit(victim, actor, applied)
+		elseif victim.owner and reflected > 0 then
+			Contribution.hit(actor, victim, reflected)
 		end
 		return defeated
 	end
@@ -14232,8 +14438,15 @@ local function engage(actor, victim, now, bearing)
 	elseif distance < Config.MinSpacing - 0.6 then
 		point = target + direction * (Config.MinSpacing + 0.9)
 	end
-	Movement.seek(unit, point, now, States.MovingToTarget, not visible)
+	Movement.seek(unit, point, now, States.MovingToTarget, not visible, Passive.speed(unit, distance > range))
 	return false
+end
+
+local function defeatedEnemy(enemy, now)
+	Enemies.defeat(enemy, now, levelChanged)
+	for _, participant in enemy.attackers do
+		Combat.cancel(participant.owner)
+	end
 end
 
 local function resolve(enemy, now)
@@ -14263,11 +14476,9 @@ local function resolve(enemy, now)
 			bearing = Vector3.new(math.sin(angle), 0, math.cos(angle))
 		end
 		actor.stats = actor.owner.stats[actor.id]
+		Passive.step(actor, now)
 		if engage(actor, enemy, now, bearing) then
-			Enemies.defeat(enemy, now, levelChanged)
-			for _, participant in group do
-				Combat.cancel(participant.owner)
-			end
+			defeatedEnemy(enemy, now)
 			return
 		end
 		local distance = (actor.unit.root.Position - enemy.unit.root.Position).Magnitude
@@ -14275,8 +14486,15 @@ local function resolve(enemy, now)
 			closest, bestDistance = actor, distance
 		end
 	end
-	if closest and enemy.stats.Attack > 0 and engage(enemy, closest, now, nil) then
+	if not closest or enemy.stats.Attack <= 0 then return end
+	local defeated = engage(enemy, closest, now, nil)
+	if defeated then
+		Passive.finish(closest.unit, closest.vitals)
 		Movement.stop(closest.unit, States.Defeated)
+	end
+	if enemy.vitals.hp == 0 then
+		defeatedEnemy(enemy, now)
+	elseif defeated then
 		for _, ally in group do
 			if ally.owner == closest.owner and ally.vitals.hp > 0 then
 				return
@@ -14319,6 +14537,248 @@ return Combat
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00000c48</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX3F91F1E2F3A149E399E47D989190021E">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[-- Estado de uma vida em combate. A unidade é a fonte e o proprietário delimita a equipe.
+-- Não há tarefas, conexões ou registros globais por efeito.
+local Effects = {}
+
+function Effects.begin(unit, target)
+	unit.effects = {
+		target = target, count = 0, expires = 0, nextPulse = nil,
+		lastBasic = nil, baseInterval = 0,
+	}
+end
+
+function Effects.finish(unit, vitals)
+	local state = unit.effects
+	if not state then return end
+	-- A troca de alvo não pode transportar uma recarga reduzida.
+	if state.lastBasic then
+		vitals.nextHit = math.max(vitals.nextHit, state.lastBasic + state.baseInterval)
+	end
+	unit.effects = nil
+	unit.humanoid.WalkSpeed = unit.baseSpeed
+	unit.model:SetAttribute("CombatBonus", nil)
+	unit.model:SetAttribute("PassiveCue", nil)
+end
+
+function Effects.cue(unit, text: string)
+	-- Um único atributo associa o valor à ativação, mesmo para mensagens consecutivas iguais.
+	unit.model:SetAttribute("PassiveCue", tostring(workspace:GetServerTimeNow()) .. "|" .. text)
+end
+
+function Effects.heal(unit, vitals, fraction: number, label: string)
+	if vitals.hp <= 0 or vitals.hp >= vitals.maximum then return end
+	local actual = math.min(vitals.maximum - vitals.hp, math.round(vitals.maximum * fraction))
+	if actual <= 0 then return end
+	vitals.hp += actual
+	unit.model:SetAttribute("HP", vitals.hp)
+	Effects.cue(unit, label .. " +" .. actual)
+end
+
+-- Consulta a equipe ativa, nunca o inventário inteiro ou o conjunto de todos os jogadores.
+local function active(owner, id)
+	local unit = owner.units[id]
+	local life = owner.vitals[id]
+	if unit and life and life.hp > 0 and unit.effects and unit.effects.target == owner.target
+		and unit.model.Parent and unit.root.Parent == unit.model and unit.humanoid.Parent == unit.model then
+		return unit, life
+	end
+	return nil, nil
+end
+
+function Effects.lowestAlly(actor, radius: number)
+	local best, life, ratio = actor.unit, actor.vitals, math.huge
+	for _, id in actor.owner.profile.Team do
+		if id == actor.id then continue end
+		local unit, hp = active(actor.owner, id)
+		if unit and (unit.root.Position - actor.unit.root.Position).Magnitude <= radius
+			and hp.hp / hp.maximum < ratio then
+			best, life, ratio = unit, hp, hp.hp / hp.maximum
+		end
+	end
+	return best, life
+end
+
+function Effects.team(actor, target, now: number)
+	local attack, reduction = 0, 0
+	local owner = actor.owner
+	if not owner or owner.target ~= target then return attack, reduction end
+	for _, id in owner.profile.Team do
+		local source = active(owner, id)
+		if not source then continue end
+		local aura = source.effects.aura
+		if aura and source ~= actor.unit and (source.root.Position - actor.unit.root.Position).Magnitude <= aura.Radius then
+			attack = math.max(attack, aura.Rate)
+		end
+		local mark = source.effects.mark
+		if mark and now < source.effects.expires then
+			reduction = math.max(reduction, mark.Rate)
+		end
+	end
+	return attack, reduction
+end
+
+return Effects
+]]></ProtectedString>
+						<string name="ScriptGuid">{AEE228AC-1243-47C0-92A1-CE59CE41EA88}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">CombatEffects</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00004cf3</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX0AF22D76452244259BAFA1BF9C1917B8">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[local shared = game:GetService("ReplicatedStorage").Heroes
+local Catalog = require(shared.Catalog)
+local Subclasses = require(shared.SubclassCatalog)
+local Effects = require(script.Parent.CombatEffects)
+local Passive = {}
+
+function Passive.bind(unit, definitionId: string)
+	local def = assert(Catalog.Definitions[definitionId])
+	unit.spec = Subclasses.resolve(def.Class, def.Subclass)
+	unit.specialization = def.Subclass
+end
+
+function Passive.start(unit, target, now: number)
+	Effects.begin(unit, target)
+	if unit.specialization == "Amplifier" then
+		unit.effects.aura = unit.spec
+	elseif unit.specialization == "Regenerator" then
+		unit.effects.nextPulse = now + unit.spec.Seconds
+	end
+end
+
+Passive.finish = Effects.finish
+
+local function expire(state, now)
+	if state.expires > 0 and now >= state.expires then
+		state.expires = 0
+		state.count = 0
+		state.mark = nil
+	end
+end
+
+function Passive.step(actor, now: number)
+	local unit = actor.unit
+	local state = unit.effects
+	if not state or actor.vitals.hp <= 0 then return end
+	expire(state, now)
+	if state.nextPulse and now >= state.nextPulse then
+		state.nextPulse = now + unit.spec.Seconds
+		Effects.heal(unit, actor.vitals, unit.spec.Rate, "Regen.")
+	end
+	local attack, reduction = Effects.team(actor, state.target, now)
+	local status = ""
+	if unit.specialization == "Frenzied" and state.count > 0 then
+		status = "Ritmo ×" .. state.count
+	end
+	if attack > 0 then status ..= "  ↑ ATQ" end
+	if reduction > 0 then status ..= "  ↓ DEF alvo" end
+	status = status:match("^%s*(.*)$")
+	if status ~= state.status then
+		state.status = status
+		unit.model:SetAttribute("CombatBonus", if status ~= "" then status else nil)
+	end
+end
+
+function Passive.speed(unit, outside: boolean): number
+	if outside and unit.effects and unit.specialization == "Pursuer" then
+		return unit.baseSpeed * (1 + unit.spec.Rate)
+	end
+	return unit.baseSpeed
+end
+
+-- Modificadores de atributos primeiro. Não escrever nas tabelas de stats compartilhadas.
+function Passive.beforeAttack(actor, target, distance: number, now: number, hasHostile)
+	local attack, reduction = Effects.team(actor, target, now)
+	local bonus = 0
+	local key, spec = actor.unit.specialization, actor.unit.spec
+	if key == "Marksman" then
+		bonus = spec.Rate * math.clamp(distance / actor.stats.Range, 0, 1)
+	elseif key == "Assassin" and hasHostile and not hasHostile(target, spec.Radius) then
+		bonus = spec.Rate
+	elseif key == "Executioner" and target.vitals.hp < spec.Threshold * target.vitals.maximum then
+		bonus = spec.Rate
+	end
+	-- Somar cada parcela evita que 100 * 1,15 fique logo abaixo de 115.
+	local base = actor.stats.Attack
+	local boosted = base + base * attack
+	local defense = target.stats.Defense
+	return boosted + boosted * bonus, defense - defense * reduction
+end
+
+-- Apenas golpes básicos válidos chegam aqui. nil indica esquiva e ignora o piso de dano.
+function Passive.beforeDamage(victim, scaled: number): number?
+	local unit = victim.unit
+	local state = unit.effects
+	if state and unit.specialization == "Evasive" then
+		state.count = (state.count + 1) % unit.spec.Count
+		if state.count == 0 then
+			Effects.cue(unit, "Esquiva")
+			return nil
+		end
+	elseif state and unit.specialization == "Armored" then
+		return scaled * (1 - unit.spec.Rate)
+	end
+	return scaled
+end
+
+function Passive.hit(actor, target, now: number, interval: number): number
+	local unit = actor.unit
+	local state, key, spec = unit.effects, unit.specialization, unit.spec
+	if not state then return interval end
+	expire(state, now)
+	if key == "Healer" then
+		state.count = (state.count + 1) % spec.Count
+		if state.count == 0 then
+			local ally, hp = Effects.lowestAlly(actor, spec.Radius)
+			Effects.heal(ally, hp, spec.Rate, "Cura")
+		end
+	elseif key == "Weakener" and target.vitals.hp > 0 then
+		state.mark = spec
+		state.expires = now + spec.Seconds
+	elseif key == "Frenzied" then
+		state.count = math.min(state.count + 1, spec.Count)
+		state.expires = now + spec.Seconds
+		state.lastBasic, state.baseInterval = now, interval
+		return interval / (1 + state.count * spec.Rate)
+	end
+	return interval
+end
+
+function Passive.retaliation(victim, actual: number): number
+	local unit = victim.unit
+	if unit.effects and unit.specialization == "Retaliator" then
+		return math.round(actual * unit.spec.Rate)
+	end
+	return 0
+end
+
+return Passive
+]]></ProtectedString>
+						<string name="ScriptGuid">{C0415467-FF9F-4CDC-AA23-B6C3CA37993D}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">PassiveService</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00004cf5</UniqueId>
 					</Properties>
 				</Item>
 			</Item>
