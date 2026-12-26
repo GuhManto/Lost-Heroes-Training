@@ -1,1 +1,28 @@
 *.lock
+
+# Roblox Studio
+*.rbxl.autosave
+*.rbxlx.autosave
+*.rbxl.tmp
+*.rbxlx.tmp
+*.rbxlx.bak
+*.rbxl.bak
+
+# Blender
+*.blend[0-9]*
+*.blend@
+*.blend.tmp
+
+# Dados locais e instrumentos descartáveis
+/backups/
+.cache/
+__pycache__/
+/tests/tmp/
+/tests/captures/
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.toml
+credentials.json
+*.private.pem

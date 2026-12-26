@@ -1,0 +1,30 @@
+# Registro de decisões
+
+## Direção aprovada
+
+- Manter o projeto principal em 3D, com exploração livre e identidade visual própria. Anime Pixel Legends inspira mecânicas e progressão. Pixel art é opcional.
+- Preservar o avatar e os acompanhantes independentes, combate semiautomático e progressão individual por cópia.
+- Manter Atacante, Defensor, Suporte e Velocista com três subclasses por classe. Guardião foi excluído. Consulte a [lista e os efeitos](GAME_DESIGN.md).
+- Permitir múltiplas origens, inclusive heróis exclusivos de quests. Nem todo herói integra o Summon.
+- Desenvolver a premissa da derrota e recuperação dos heróis perdidos. Há intenção de uma cutscene inicial. Roteiro e produção dependem de aprovação.
+- Usar Blender para modelos originais e preservar os editáveis junto das versões de exportação aprovadas. A integração é experimental.
+
+## Direção artística aprovada na 08.5D.1
+
+O responsável aprovou as diretrizes gerais antes registradas como pendentes. O [guia artístico](ART_GUIDE.md) detalha os critérios de revisão.
+
+- Personagens com proporções estilizadas do Roblox e identidade individual. Classe, subclasse, elemento e raridade deixam livres as escolhas de roupa e arma.
+- Equipamentos iniciais predominantemente medievais de fantasia. A elaboração pode crescer com raridade e evolução, preservando o apelo dos heróis comuns e a identidade de cada forma.
+- Cenários low-poly estilizados com detalhe moderado e ênfase nos pontos de interesse, na exploração e no desempenho mobile.
+- Fantasia épica, aventura, esperança e mistério. A iluminação acompanha a região e a paleta pode variar por personagem.
+- Menus de RPG de fantasia contemporâneo e HUD de exploração minimalista em computadores e dispositivos móveis.
+
+Kael é o candidato inicial ao piloto da 08.5D.3. A escolha como candidato não aprova seu desenho. O responsável deve aprovar a aparência definitiva antes da modelagem.
+
+## Propostas e parâmetros provisórios
+
+Uma versão independente em 2.5D é uma possibilidade futura. O projeto principal continua em 3D. Permanecem em aberto os desenhos individuais, nomes de regiões, modelos finais, animações, posição dos componentes da interface, subclasses dos iniciais e detalhes da narrativa. A evolução visual não estabelece mecânicas, requisitos, quantidade de estágios ou custos.
+
+Uma vaga, teto de nível 30, taxas, probabilidades e balanceamento retratam a versão local. Eco de Toren e Patrulha da arena validam aquisição exclusiva. O Prisma da Maré é um estudo técnico.
+
+Ao registrar nova decisão, indique escopo, aprovação e o que ela substitui. Separe intenção de implementação e mantenha o [roteiro](ROADMAP.md) atualizado.
