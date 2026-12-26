@@ -8839,6 +8839,9 @@ zNLfaoZA///+//PAj5CH]]></BinaryString>
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
 local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+local shared = game:GetService("ReplicatedStorage").Heroes
+local Stats = require(shared:WaitForChild("HeroStatsService"))
+local Progression = require(shared:WaitForChild("ProgressionConfig"))
 local Cards = {}
 local GAP = 10
 local PAD = 14
@@ -8885,15 +8888,19 @@ local function button(parent: Frame, name: string, value: string, color: Color3)
 end
 
 local function stats(card: Frame, base: Catalog.Stats)
+	local grid = Instance.new("Frame")
+	grid.Name = "Stats"
+	grid.BackgroundTransparency = 1
+	grid.Parent = card
 	local values = {
 		{"Vida", base.Health}, {"Ataque", base.Attack}, {"Defesa", base.Defense},
 		{"Vel. ataque", base.AttackSpeed}, {"Vel. mov.", base.MoveSpeed}, {"Alcance", base.Range},
 	}
 	for i, pair in values do
 		local column = (i - 1) % 3
-		local y = 102 + math.floor((i - 1) / 3) * 46
-		local caption = label(card, "Stat", tostring(pair[1]), PAD, y, 18, 12, MUTED)
-		local number = label(card, "Value", tostring(pair[2]), PAD, y + 17, 23, 18, WHITE)
+		local y = math.floor((i - 1) / 3) * 43
+		local caption = label(grid, "Stat", tostring(pair[1]), PAD, y, 18, 12, MUTED)
+		local number = label(grid, "Value" .. i, tostring(pair[2]), PAD, y + 17, 23, 18, WHITE)
 		for _, item in {caption, number} do
 			item.Size = UDim2.new(1/3, -PAD, 0, item.Size.Y.Offset)
 			item.Position = UDim2.new(column / 3, PAD, 0, item.Position.Y.Offset)
@@ -8925,8 +8932,25 @@ function Cards.create(list: ScrollingFrame, definition: Catalog.Definition, hero
 		action = if equipped then "Unequip" else "Equip"
 		caption = if equipped then "Desequipar" else "Equipar"
 		local state = if equipped then "Equipado" else "Desequipado"
-		label(card, "Progress", string.format("Nível %d   ·   %d XP   ·   %s", hero.Level, hero.XP, state), PAD, 70, 26, 14, color)
-		stats(card, definition.BaseStats)
+		local needed = Progression.required(hero.Level)
+		label(card, "Progress", string.format("Nível %d  ·  %s", hero.Level, state), PAD, 67, 22, 13, color)
+		local value = if needed == 0 then "MAX" else string.format("%d / %d XP", hero.XP, needed)
+		local amount = label(card, "XP", value, 0, 67, 22, 13, WHITE)
+		amount.TextXAlignment = Enum.TextXAlignment.Right
+		local track = Instance.new("Frame")
+		track.Name = "XPBar"
+		track.Position = UDim2.fromOffset(PAD, 94)
+		track.BackgroundColor3 = INK
+		track.Parent = card
+		round(track, 5)
+		local fill = Instance.new("Frame")
+		fill.Name = "Fill"
+		fill.BackgroundColor3 = if needed == 0 then Color3.fromHex("ffce71") else color
+		fill.Size = UDim2.fromScale(if needed == 0 then 1 else math.clamp(hero.XP / needed, 0, 1), 1)
+		fill.Visible = fill.Size.X.Scale > 0
+		fill.Parent = track
+		round(fill, 5)
+		stats(card, Stats.forHero(hero))
 	else
 		local description = label(card, "Description", definition.Description, PAD, 70, 54, 15, MUTED)
 		description.Font = Enum.Font.Gotham
@@ -8950,12 +8974,34 @@ end
 
 function Cards.layout(list: ScrollingFrame, cards: {Frame}, inventory: boolean)
 	local width = list.AbsoluteSize.X - 6
-	local columns = if width >= 568 and #cards > 1 then 2 else 1
+	-- Em paisagem, a área rolável pode ter menos altura do que o cartão vertical.
+	local wide = inventory and width >= 546 and list.AbsoluteSize.Y < 266
+	local columns = if not wide and width >= 568 and #cards > 1 then 2 else 1
 	local compact = columns == 2 and list.AbsoluteSize.Y < 398
-	local height = if inventory then 260 elseif compact then 129 else 194
-	local cardWidth = math.min(430, math.floor((width - GAP * (columns - 1)) / columns))
+	local height = if wide then math.clamp(list.AbsoluteSize.Y, 170, 206) elseif inventory then 266 elseif compact then 129 else 194
+	local cardWidth = math.min(if wide then 660 else 430, math.floor((width - GAP * (columns - 1)) / columns))
 	local left = math.floor((width - columns * cardWidth - (columns - 1) * GAP) / 2) + 3
 	for index, card in cards do
+		if inventory then
+			local leftWidth = if wide then math.floor(cardWidth * 0.5) else cardWidth
+			local inner = leftWidth - 2 * PAD
+			local title = card:FindFirstChild("Progress") :: TextLabel
+			local xp = card:FindFirstChild("XP") :: TextLabel
+			local bar = card:FindFirstChild("XPBar") :: Frame
+			local grid = card:FindFirstChild("Stats") :: Frame
+			local button = card:FindFirstChild("Action") :: TextButton
+			local role = card:FindFirstChild("Role") :: TextLabel
+			role.Size = UDim2.fromOffset(leftWidth - 78 - PAD, 28)
+			title.TextSize = if inner < 266 then 12 else 13
+			title.Size = UDim2.fromOffset(inner - 90, 22)
+			xp.TextSize = title.TextSize
+			xp.Size = UDim2.fromOffset(90, 22)
+			xp.Position = UDim2.fromOffset(leftWidth - PAD - 90, 67)
+			bar.Size = UDim2.fromOffset(inner, 8)
+			grid.Size = UDim2.fromOffset(if wide then cardWidth - leftWidth else cardWidth, 86)
+			grid.Position = if wide then UDim2.fromOffset(leftWidth, (height - 86) / 2) else UDim2.fromOffset(0, 113)
+			button.Size = UDim2.fromOffset(inner, 44)
+		end
 		local description = card:FindFirstChild("Description") :: TextLabel?
 		if description then
 			local icon = card:FindFirstChild("ElementIcon") :: TextLabel
@@ -9005,6 +9051,8 @@ local GuiService = game:GetService("GuiService")
 local player = Players.LocalPlayer
 local heroes = game:GetService("ReplicatedStorage"):WaitForChild("Heroes")
 local Catalog = require(heroes:WaitForChild("Catalog"))
+local Progression = require(heroes:WaitForChild("ProgressionConfig"))
+local changes = heroes:WaitForChild("ProgressChanged")
 local Cards = require(script.Parent:WaitForChild("HeroCards"))
 local request = heroes:WaitForChild("Request")
 local gui = player:WaitForChild("PlayerGui"):WaitForChild("HeroUI")
@@ -9012,6 +9060,36 @@ local panel = gui.Shade.Panel
 local list = panel.Cards
 
 local profile: Catalog.Profile? = nil
+local latest = {}
+local toast = Instance.new("TextLabel")
+toast.Name = "ProgressToast"
+toast.BackgroundColor3 = Color3.fromHex("111b30")
+toast.BackgroundTransparency = 0.04
+toast.TextColor3 = Color3.fromHex("ffce71")
+toast.Font = Enum.Font.GothamBold
+toast.TextSize = 15
+toast.TextWrapped = true
+-- Em retrato deixa livres as áreas do direcional e do salto.
+local function positionToast()
+	local narrow = gui.AbsoluteSize.X < 600
+	toast.AnchorPoint = Vector2.new(0.5, if narrow then 0 else 1)
+	toast.Position = if narrow then UDim2.new(0.5, 0, 0, 62) else UDim2.new(0.5, 0, 1, -70)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(positionToast)
+positionToast()
+toast.Size = UDim2.new(0.8, 0, 0, 46)
+toast.Active = false
+toast.Visible = false
+toast.Parent = gui
+local size = Instance.new("UISizeConstraint")
+size.MaxSize = Vector2.new(344, 46)
+size.Parent = toast
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = toast
+local notification = nil
+local queue = {}
+local DISPLAY_SECONDS = 3.2
 local preview: string? = nil
 local busy = false
 local cards: {Frame} = {}
@@ -9046,6 +9124,7 @@ local function showPanel(visible: boolean)
 		end
 	end
 	gui.Shade.Visible = visible
+	toast.Visible = notification ~= nil and not visible
 	gui.Open.Visible = not visible
 end
 
@@ -9078,6 +9157,9 @@ local function footer()
 	elseif state == "Saving" then
 		panel.Status.Text = "Salvando dados…"
 		gui.Open.Text = "Salvando…"
+	elseif notification and profile then
+		panel.Status.Text = notification
+		panel.Status.TextColor3 = toast.TextColor3
 	elseif not profile then
 		panel.Status.Text = ""
 	elseif profile.StarterId then
@@ -9137,6 +9219,51 @@ local function render()
 	footer()
 end
 
+local function nextNotice()
+	notification = table.remove(queue, 1)
+	toast.Visible = notification ~= nil and not gui.Shade.Visible
+	footer()
+	if notification then
+		toast.Text = notification
+		task.delay(DISPLAY_SECONDS, nextNotice)
+	end
+end
+
+-- Os eventos são privados e incrementais. Uma resposta de inventário mais antiga
+-- não pode desfazer um avanço recebido durante InvokeServer.
+local function merge(hero, update)
+	if update and (update.Level > hero.Level or (update.Level == hero.Level and update.XP > hero.XP)) then
+		hero.Level, hero.XP = update.Level, update.XP
+	end
+end
+
+changes.OnClientEvent:Connect(function(id, level, xp, amount, previous)
+	if notices[dataState()] then
+		return
+	end
+	local update = {Level = level, XP = xp}
+	latest[id] = update
+	local hero = profile and profile.Inventory[id]
+	if not hero then
+		return
+	end
+	merge(hero, update)
+	local name = Catalog.Definitions[hero.DefinitionId].Name
+	local message = string.format("+%d XP  ·  %s", amount, name)
+	if level > previous then
+		message ..= if level >= Progression.MaxLevel then "  ·  Nível " .. level .. "  MAX!" else "  ·  Nível " .. level .. "!"
+	end
+	table.insert(queue, message)
+	if not notification then
+		nextNotice()
+	end
+	if gui.Shade.Visible then
+		local position = list.CanvasPosition
+		render()
+		list.CanvasPosition = position
+	end
+end)
+
 onAction = function(action: string, id: string?)
 	if busy or notices[dataState()] or (not profile and action ~= "Read") then
 		return
@@ -9159,6 +9286,9 @@ onAction = function(action: string, id: string?)
 	end
 	if ok and snapshot then
 		profile = snapshot
+		for heroId, hero in snapshot.Inventory do
+			merge(hero, latest[heroId])
+		end
 		preview = nil
 		render()
 	elseif action == "Read" then
@@ -9539,6 +9669,14 @@ local function watch(model)
 	caption.Size = UDim2.new(1, 0, 0, 19)
 	if identity then
 		caption.TextColor3 = identity.HeroName.TextColor3
+		local function updateLevel()
+			local level = model:GetAttribute("Level")
+			if level then
+				caption.Text = string.format("%s  ·  Nv. %d", model.Name, level)
+			end
+		end
+		table.insert(events, model:GetAttributeChangedSignal("Level"):Connect(updateLevel))
+		updateLevel()
 	end
 	local track = Instance.new("Frame")
 	track.Name = "Track"
@@ -9585,6 +9723,7 @@ local function watch(model)
 		end))
 	end
 	table.insert(events, model:GetAttributeChangedSignal("HP"):Connect(health))
+	table.insert(events, model:GetAttributeChangedSignal("MaxHP"):Connect(health))
 	health()
 	refresh()
 end
@@ -11402,6 +11541,88 @@ return {
 					<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008a3</UniqueId>
 				</Properties>
 			</Item>
+			<Item class="RemoteEvent" referent="RBX4E6F7363C49C4B76A38EC7C6340DEBE4">
+				<Properties>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">ProgressChanged</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00003155</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX25652DE77AC04854A9F1D9AEDDAF1646">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+-- Regras locais provisórias. O cliente usa estes dados apenas para apresentação.
+local Config = {
+	StartLevel = 1,
+	StartXP = 0,
+	MaxLevel = 30,
+	FirstCost = 50,
+	CostStep = 25,
+	GrowthPercent = 5,
+	MinContribution = 0.05,
+	FullRewardPerHero = true,
+	MaxOverflow = "Keep", -- Keep congela o saldo, Discard zera apenas o excedente de novas concessões.
+}
+
+function Config.required(level: number): number
+	if level >= Config.MaxLevel then
+		return 0
+	end
+	return Config.FirstCost + Config.CostStep * (level - Config.StartLevel)
+end
+
+return table.freeze(Config)]]></ProtectedString>
+					<string name="ScriptGuid">{3B1FD450-2926-49A2-9E0E-58FBCB3A28C4}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">ProgressionConfig</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00003156</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBXFEE76A5624AE4D66A20A9598FEF78CDA">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+local Catalog = require(script.Parent.Catalog)
+local Config = require(script.Parent.ProgressionConfig)
+local Stats = {}
+
+-- Sempre parte da definição original. Escala inteira evita imprecisões nos meios pontos.
+function Stats.forHero(hero: Catalog.Hero): Catalog.Stats
+	local base = Catalog.Definitions[hero.DefinitionId].BaseStats
+	local factor = 100 + Config.GrowthPercent * (hero.Level - Config.StartLevel)
+	local result = table.clone(base)
+	result.Health = math.round(base.Health * factor / 100)
+	result.Attack = math.round(base.Attack * factor / 100)
+	result.Defense = math.round(base.Defense * factor / 100)
+	return result
+end
+
+return Stats]]></ProtectedString>
+					<string name="ScriptGuid">{C61ED4B5-236D-45F6-B4DE-DCAA28D9903E}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">HeroStatsService</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00003158</UniqueId>
+				</Properties>
+			</Item>
 		</Item>
 	</Item>
 	<Item class="ServerScriptService" referent="RBX6583AACE07B24B41B573FEF6EA2DD13A">
@@ -11446,6 +11667,7 @@ local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
 local Schema = require(script.Parent.Persistence.ProfileSchema)
 type Profile = Catalog.Profile
 
+local Progression = require(game:GetService("ReplicatedStorage").Heroes.ProgressionConfig)
 local Profiles = {}
 
 function Profiles.new(userId: number): Profile
@@ -11471,8 +11693,8 @@ function Profiles.apply(profile: Profile, action: string, id: string): string?
 		profile.Inventory[instanceId] = {
 			Id = instanceId,
 			DefinitionId = id,
-			Level = 1,
-			XP = 0,
+			Level = Progression.StartLevel,
+			XP = Progression.StartXP,
 		}
 		profile.StarterId = id
 		return nil
@@ -11526,6 +11748,7 @@ local Config = require(persistence.DataConfig)
 local Store = require(persistence.ProfileStore)
 local Entities = require(script.Parent.World.HeroEntityService)
 local request = ReplicatedStorage.Heroes.Request
+local progression = ReplicatedStorage.Heroes.ProgressChanged
 
 local WINDOW_SECONDS = 1
 local MAX_REQUESTS = 8
@@ -11563,6 +11786,21 @@ local function open(player: Player)
 	end)
 	Entities.attach(player, function()
 		return Store.read(data)
+	end, function(id: string, amount: number): boolean
+		if stopping or player.Parent ~= Players or not sessions[player] or sessions[player].data ~= data then
+			return false
+		end
+		local profile = Store.read(data)
+		local hero = profile and profile.Inventory[id]
+		if not hero then
+			return false
+		end
+		local before = hero.Level
+		if not Store.grantXP(data, id, amount) then
+			return false
+		end
+		progression:FireClient(player, id, hero.Level, hero.XP, amount, before)
+		return true
 	end)
 	sessions[player] = {data = data, windowStart = os.clock(), count = 0}
 	task.spawn(function()
@@ -11722,6 +11960,7 @@ return table.freeze({
 						<Content name="LinkedSource"><null></null></Content>
 						<ProtectedString name="Source"><![CDATA[--!strict
 local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+local Experience = require(script.Parent.Parent.Progression.ExperienceService)
 type Profile = Catalog.Profile
 local Schema = {Version = 2}
 
@@ -11773,7 +12012,7 @@ function Schema.copy(data: any, userId: number): Profile?
 		if hero.Id ~= id or type(hero.DefinitionId) ~= "string" or not Catalog.Definitions[hero.DefinitionId] then
 			return nil
 		end
-		if not integer(hero.Level, 1) or not integer(hero.XP, 0) then
+		if not Experience.valid(hero.Level, hero.XP) then
 			return nil
 		end
 		inventory[id] = table.clone(hero)
@@ -11952,6 +12191,7 @@ local HttpService = game:GetService("HttpService")
 local Config = require(script.Parent.DataConfig)
 local Schema = require(script.Parent.ProfileSchema)
 local Profiles = require(script.Parent.Parent.Profiles)
+local Experience = require(script.Parent.Parent.Progression.ExperienceService)
 type Profile = typeof(Profiles.new(0))
 type Record = Schema.Record
 type Adapter = {update: (string, number, (any) -> any) -> any}
@@ -12084,6 +12324,13 @@ function Store.load(session: Session)
 		return
 	end
 	session.profile = record.Profile
+	for _, hero in record.Profile.Inventory do
+		local oldLevel, oldXP = hero.Level, hero.XP
+		if Experience.normalize(hero) then
+			session.revision += 1
+			warn("Conversão de saldo de XP legado", hero.Id, oldLevel, oldXP, "->", hero.Level, hero.XP)
+		end
+	end
 	session.expiresAt = record.Lock.ExpiresAt
 	-- Distribui as primeiras renovações para evitar picos no orçamento.
 	session.nextSave = os.clock() + Config.AutoSaveSeconds * (0.75 + math.random() * 0.25)
@@ -12161,6 +12408,21 @@ function Store.apply(session: Session, action: string, id: string): string?
 		end
 	end
 	return problem
+end
+
+-- Operação privada. Não passa pelo despachante de ações do cliente.
+-- A revisão pode avançar mesmo se o snapshot anterior ainda estiver em gravação.
+function Store.grantXP(session: Session, id: string, amount: number): boolean
+	local profile = Store.read(session)
+	if not profile or profile.UserId ~= session.userId then
+		return false
+	end
+	local hero = profile.Inventory[id]
+	if not hero or hero.Id ~= id or not Experience.grant(hero, amount) then
+		return false
+	end
+	session.revision += 1
+	return true
 end
 
 function Store.tick(session: Session)
@@ -12736,6 +12998,7 @@ return Movement
 local Physics = game:GetService("PhysicsService")
 local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
 local Config = require(script.Parent.HeroWorldConfig)
+local Stats = require(game:GetService("ReplicatedStorage").Heroes.HeroStatsService)
 
 for _, name in {Config.HeroGroup, Config.PlayerGroup} do
 	if not Physics:IsCollisionGroupRegistered(name) then
@@ -12758,6 +13021,7 @@ folder.Parent = workspace
 type Owner = {
 	player: Player, profile: Catalog.Profile?, character: Model?,
 	units: {[string]: Movement.Unit}, retryAt: number?,
+	stats: {[string]: Catalog.Stats}, grantXP: (string, number) -> boolean,
 	vitals: {[string]: any}, target: any, nextSelection: number, readProfile: () -> Catalog.Profile?,
 	playerEvents: {RBXScriptConnection}, characterEvents: {RBXScriptConnection},
 }
@@ -12776,6 +13040,7 @@ local function remove(owner: Owner, id: string)
 	if unit then
 		Combat.cancel(owner)
 		owner.units[id] = nil
+		owner.stats[id] = nil
 		active[id] = nil
 		Movement.remove(unit)
 	end
@@ -12831,12 +13096,12 @@ local function reconcile(owner: Owner)
 		elseif not active[id] then
 			local model = Registry.create(hero, profile.UserId)
 			if model then
-				local stats = Catalog.Definitions[hero.DefinitionId].BaseStats
+				local stats = Stats.forHero(hero)
 				local created = Movement.spawn(model, root, offset, stats.MoveSpeed, folder)
 				if created then
 					owner.units[id] = created
 					active[id] = created
-					Combat.bind(owner, created, hero)
+					Combat.bind(owner, created, hero, stats)
 					continue
 				end
 				model:Destroy()
@@ -12873,14 +13138,14 @@ local function attachCharacter(owner: Owner, character: Model)
 	reconcile(owner)
 end
 
-function Entities.attach(player: Player, readProfile: () -> Catalog.Profile?)
+function Entities.attach(player: Player, readProfile: () -> Catalog.Profile?, grantXP: (string, number) -> boolean)
 	if owners[player] then
 		return
 	end
 	local owner: Owner = {
 		player = player, profile = nil, character = nil, retryAt = nil,
 		playerEvents = {}, characterEvents = {}, units = {},
-		vitals = {}, target = nil, nextSelection = 0, readProfile = readProfile,
+		stats = {}, grantXP = grantXP, vitals = {}, target = nil, nextSelection = 0, readProfile = readProfile,
 	}
 	owners[player] = owner
 	table.insert(owner.playerEvents, player.CharacterAdded:Connect(function(character)
@@ -12899,6 +13164,9 @@ end
 function Entities.sync(player: Player, profile: Catalog.Profile?)
 	local owner = owners[player]
 	if owner then
+		if owner.profile and owner.profile ~= profile then
+			Combat.forget(owner)
+		end
 		owner.profile = profile
 		reconcile(owner)
 	end
@@ -12907,6 +13175,7 @@ end
 function Entities.detach(player: Player)
 	local owner = owners[player]
 	if owner then
+		Combat.forget(owner)
 		owners[player] = nil
 		disconnect(owner.playerEvents)
 		detachCharacter(owner)
@@ -13046,15 +13315,15 @@ return table.freeze({
 return {
 	Dummy = {
 		Name = "Boneco de treino", Offset = Vector3.new(-15, 0, -5),
-		Health = 100, Attack = 0, Defense = 0, AttackSpeed = 0, MoveSpeed = 0, Range = 0,
+		XP = 5, Health = 100, Attack = 0, Defense = 0, AttackSpeed = 0, MoveSpeed = 0, Range = 0,
 	},
 	Raider = {
 		Name = "Saqueador", Offset = Vector3.new(0, 0, -8),
-		Health = 76, Attack = 13, Defense = 8, AttackSpeed = 0.85, MoveSpeed = 8, Range = 4.8,
+		XP = 25, Health = 76, Attack = 13, Defense = 8, AttackSpeed = 0.85, MoveSpeed = 8, Range = 4.8,
 	},
 	Brute = {
 		Name = "Colosso de ferro", Offset = Vector3.new(15, 0, -5),
-		Health = 245, Attack = 25, Defense = 45, AttackSpeed = 1.15, MoveSpeed = 8, Range = 5,
+		XP = 75, Health = 245, Attack = 25, Defense = 45, AttackSpeed = 1.15, MoveSpeed = 8, Range = 5,
 	},
 }
 ]]></ProtectedString>
@@ -13096,19 +13365,20 @@ function Damage.calculate(attack: number, defense: number): number
 end
 
 -- A aplicação é síncrona. As animações só recebem o resultado já confirmado.
-function Damage.strike(attacker, victim, now: number): boolean
+function Damage.strike(attacker, victim, now: number): (boolean, number)
 	local source = attacker.vitals
 	local target = victim.vitals
 	if source.hp <= 0 or target.hp <= 0 or now < source.nextHit or attacker.stats.AttackSpeed <= 0 then
-		return false
+		return false, 0
 	end
 	source.nextHit = now + 1 / attacker.stats.AttackSpeed
 	local amount = Damage.calculate(attacker.stats.Attack, victim.stats.Defense)
-	target.hp = math.clamp(target.hp - amount, 0, target.maximum)
+	local before = target.hp
+	target.hp = math.clamp(before - amount, 0, target.maximum)
 	victim.unit.model:SetAttribute("HP", target.hp)
 	attacker.unit.model:SetAttribute("StrikePoint", victim.unit.root.Position)
 	attacker.unit.model:SetAttribute("LastStrike", workspace:GetServerTimeNow())
-	return target.hp == 0
+	return target.hp == 0, before - target.hp
 end
 
 return Damage
@@ -13216,6 +13486,7 @@ local States = WorldConfig.States
 local Config = require(script.Parent.CombatConfig)
 local Catalog = require(script.Parent.EnemyCatalog)
 local Damage = require(script.Parent.DamageService)
+local Contribution = require(script.Parent.Parent.Progression.CombatContributionService)
 
 local Enemies = {}
 local folder = Instance.new("Folder")
@@ -13250,6 +13521,7 @@ local function spawnEnemy(kind, stats)
 		id = id, kind = kind, unit = unit, stats = stats, origin = origin,
 		vitals = vitals, attackers = {}, returningSince = nil,
 	}
+	Contribution.start(live[id])
 end
 
 function Enemies.valid(enemy)
@@ -13263,11 +13535,19 @@ function Enemies.get(id)
 	return if Enemies.valid(enemy) then enemy else nil
 end
 
-function Enemies.defeat(enemy, now)
-	if not enemy.removedAt then
+function Enemies.forget(owner)
+	for _, enemy in live do
+		Contribution.forget(enemy, owner)
+	end
+end
+
+function Enemies.defeat(enemy, now, onLevelChanged)
+	if live[enemy.id] == enemy and enemy.unit.model.Parent == folder
+		and enemy.vitals.hp == 0 and not enemy.removedAt then
 		Movement.stop(enemy.unit, States.Defeated)
 		enemy.removedAt = now + math.min(1.2, Config.RespawnSeconds)
 		spawnAt[enemy.kind] = now + Config.RespawnSeconds
+		Contribution.finish(enemy, onLevelChanged)
 	end
 end
 
@@ -13275,6 +13555,7 @@ function Enemies.refresh(now)
 	for id, enemy in live do
 		table.clear(enemy.attackers)
 		if not Enemies.valid(enemy) and (not enemy.removedAt or now >= enemy.removedAt) then
+			Contribution.clear(enemy)
 			live[id] = nil
 			Movement.remove(enemy.unit)
 			if not spawnAt[enemy.kind] then
@@ -13330,7 +13611,8 @@ return Enemies
 				<Item class="ModuleScript" referent="RBXB26D1EC709284E68ADD36B47FE7EE7CC">
 					<Properties>
 						<Content name="LinkedSource"><null></null></Content>
-						<ProtectedString name="Source"><![CDATA[local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+						<ProtectedString name="Source"><![CDATA[local Stats = require(game:GetService("ReplicatedStorage").Heroes.HeroStatsService)
+local Contribution = require(script.Parent.Parent.Progression.CombatContributionService)
 local World = script.Parent.Parent.World
 local Movement = require(World.HeroMovementService)
 local States = require(World.HeroWorldConfig).States
@@ -13342,14 +13624,37 @@ local Combat = {}
 
 -- A vida sobrevive à troca do modelo, ao desequipamento e ao renascimento do avatar.
 -- A tabela pertence à sessão, nunca ao perfil serializado.
-function Combat.bind(owner, unit, hero)
-	local stats = Catalog.Definitions[hero.DefinitionId].BaseStats
+function Combat.bind(owner, unit, hero, stats)
 	local vitals = owner.vitals[hero.Id] or Damage.new(stats.Health)
 	owner.vitals[hero.Id] = vitals
+	-- Preserva vida absoluta, recarga do golpe e recuperação, inclusive fora da equipe.
+	vitals.maximum = stats.Health
+	vitals.hp = math.min(vitals.hp, stats.Health)
+	if not owner.target and vitals.hp < vitals.maximum and not vitals.recoverAt then
+		vitals.recoverAt = os.clock() + Config.RecoverySeconds
+	end
+	if not unit then
+		return
+	end
+	owner.stats[hero.Id] = stats
+	unit.model:SetAttribute("Level", hero.Level)
+	local head = unit.model:FindFirstChild("Head")
+	local identity = head and head:FindFirstChild("Identity")
+	if identity then
+		identity.HeroName.Text = string.format("%s  ·  Nv. %d", unit.model.Name, hero.Level)
+	end
 	Damage.display(unit.model, vitals)
 	if vitals.hp == 0 then
 		Movement.stop(unit, States.Defeated)
 	end
+end
+
+local function levelChanged(owner, hero)
+	Combat.bind(owner, owner.units[hero.Id], hero, Stats.forHero(hero))
+end
+
+function Combat.forget(owner)
+	Enemies.forget(owner)
 end
 
 function Combat.cancel(owner)
@@ -13427,8 +13732,7 @@ local function collect(owner, root)
 		end
 		found = true
 		table.insert(enemy.attackers, {
-			unit = unit, owner = owner, slot = slot, vitals = owner.vitals[id],
-			stats = Catalog.Definitions[owner.profile.Inventory[id].DefinitionId].BaseStats,
+			id = id, unit = unit, owner = owner, slot = slot, vitals = owner.vitals[id],
 		})
 	end
 	if not found then
@@ -13454,7 +13758,11 @@ local function engage(actor, victim, now, bearing)
 	local aligned = not bearing or direction:Dot(radial) > 0.86
 	if visible and distance <= range and distance >= Config.MinSpacing - 0.6 and aligned then
 		Movement.face(unit, target)
-		return Damage.strike(actor, victim, now)
+		local defeated, applied = Damage.strike(actor, victim, now)
+		if actor.owner and applied > 0 then
+			Contribution.hit(victim, actor, applied)
+		end
+		return defeated
 	end
 	if not visible then
 		point = target
@@ -13491,8 +13799,9 @@ local function resolve(enemy, now)
 			local angle = (index - (count + 1) / 2) * math.min(Config.SlotAngle, 2 * math.pi / count)
 			bearing = Vector3.new(math.sin(angle), 0, math.cos(angle))
 		end
+		actor.stats = actor.owner.stats[actor.id]
 		if engage(actor, enemy, now, bearing) then
-			Enemies.defeat(enemy, now)
+			Enemies.defeat(enemy, now, levelChanged)
 			for _, participant in group do
 				Combat.cancel(participant.owner)
 			end
@@ -13547,6 +13856,180 @@ return Combat
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00000c48</UniqueId>
+					</Properties>
+				</Item>
+			</Item>
+			<Item class="Folder" referent="RBX29E36CBEF5CF4EBF9AAB2021BF1794A5">
+				<Properties>
+					<Content name="ExplorerIconContent">
+						<null></null>
+					</Content>
+					<Color3 name="IconTint">
+						<R>0</R>
+						<G>0</G>
+						<B>0</B>
+					</Color3>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Progression</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00003154</UniqueId>
+				</Properties>
+				<Item class="ModuleScript" referent="RBX436D65EEDAD14792AC136B4F7ABF88DC">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+local shared = game:GetService("ReplicatedStorage").Heroes
+local Catalog = require(shared.Catalog)
+local Config = require(shared.ProgressionConfig)
+local Experience = {}
+local MAX_EXACT_INTEGER = 9007199254740991
+
+local function integer(value: any): boolean
+	return type(value) == "number" and value >= 0 and value <= MAX_EXACT_INTEGER and value % 1 == 0
+end
+
+function Experience.valid(level: number, xp: number): boolean
+	return integer(level) and level >= Config.StartLevel and level <= Config.MaxLevel and integer(xp)
+end
+
+local function advance(hero: Catalog.Hero, xp: number, legacy: boolean)
+	local level = hero.Level
+	while level < Config.MaxLevel do
+		local cost = Config.required(level)
+		if xp < cost then
+			break
+		end
+		xp -= cost
+		level += 1
+	end
+	if not legacy and level == Config.MaxLevel and Config.MaxOverflow == "Discard" then
+		xp = 0
+	end
+	hero.Level = level
+	hero.XP = xp
+end
+
+-- Perfis antigos podiam guardar XP acima do limiar. Converte só depois de obter o bloqueio.
+function Experience.normalize(hero: Catalog.Hero): boolean
+	local before = hero.Level
+	if before < Config.MaxLevel and hero.XP >= Config.required(before) then
+		advance(hero, hero.XP, true)
+	end
+	return before ~= hero.Level
+end
+
+function Experience.grant(hero: Catalog.Hero, amount: number): boolean
+	if not Experience.valid(hero.Level, hero.XP) or hero.Level == Config.MaxLevel
+		or not integer(amount) or amount == 0 or amount > MAX_EXACT_INTEGER - hero.XP then
+		return false
+	end
+	advance(hero, hero.XP + amount, false)
+	return true
+end
+
+return Experience]]></ProtectedString>
+						<string name="ScriptGuid">{107264EB-21A2-497B-B029-7877A22B16BF}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">ExperienceService</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b0000315a</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX3FBC815EE6464E7EA683471CFE53B644">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[local Config = require(game:GetService("ReplicatedStorage").Heroes.ProgressionConfig)
+local Contribution = {}
+
+-- Uma tabela por vida do inimigo. O objeto owner identifica uma única sessão do servidor.
+-- O saldo persiste na troca de alvo, assim como a vida perdida pelo inimigo.
+function Contribution.start(enemy)
+	enemy.ledger = {enemyId = enemy.id, entries = {}}
+end
+
+function Contribution.hit(enemy, actor, applied: number)
+	local ledger = enemy.ledger
+	local owner = actor.owner
+	if not ledger or ledger.enemyId ~= enemy.id or applied <= 0 or not owner
+		or owner.target ~= enemy or owner.units[actor.id] ~= actor.unit then
+		return
+	end
+	local entries = ledger.entries
+	local byHero = entries[owner]
+	if not byHero then
+		byHero = {}
+		entries[owner] = byHero
+	end
+	local entry = byHero[actor.id]
+	if not entry then
+		entry = {profile = owner.profile, damage = 0}
+		byHero[actor.id] = entry
+	end
+	entry.damage += applied
+end
+
+function Contribution.forget(enemy, owner)
+	if enemy.ledger then
+		enemy.ledger.entries[owner] = nil
+	end
+end
+
+function Contribution.clear(enemy)
+	enemy.ledger = nil
+end
+
+function Contribution.finish(enemy, onLevelChanged)
+	local ledger = enemy.ledger
+	if not ledger or ledger.enemyId ~= enemy.id or not enemy.removedAt or enemy.vitals.hp ~= 0 then
+		return
+	end
+	-- Consumir antes de qualquer concessão torna a liquidação idempotente.
+	Contribution.clear(enemy)
+	local maximum = enemy.vitals.maximum
+	local threshold = math.ceil(maximum * Config.MinContribution)
+	for owner, byHero in ledger.entries do
+		local profile = owner.readProfile()
+		if not profile or profile ~= owner.profile or profile.UserId ~= owner.player.UserId then
+			continue
+		end
+		for id, entry in byHero do
+			local hero = profile.Inventory[id]
+			if profile ~= entry.profile or not hero or hero.Id ~= id or entry.damage < threshold then
+				continue
+			end
+			local reward = enemy.stats.XP
+			if not Config.FullRewardPerHero then
+				reward = math.floor(reward * entry.damage / maximum)
+			end
+			local oldLevel = hero.Level
+			if owner.grantXP(id, reward) and hero.Level ~= oldLevel then
+				onLevelChanged(owner, hero)
+			end
+		end
+	end
+end
+
+return Contribution]]></ProtectedString>
+						<string name="ScriptGuid">{E99B6B4F-3402-4F0C-A921-4306FB291B1D}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">CombatContributionService</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b0000315c</UniqueId>
 					</Properties>
 				</Item>
 			</Item>
