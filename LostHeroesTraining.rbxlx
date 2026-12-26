@@ -9104,6 +9104,8 @@ local gui = player:WaitForChild("PlayerGui"):WaitForChild("HeroUI")
 local panel = gui.Shade.Panel
 local list = panel.Cards
 
+local Economy = require(script.Parent:WaitForChild("EconomyController"))
+local wallet
 local profile: Catalog.Profile? = nil
 local latest = {}
 local toast = Instance.new("TextLabel")
@@ -9118,7 +9120,7 @@ toast.TextWrapped = true
 local function positionToast()
 	local narrow = gui.AbsoluteSize.X < 600
 	toast.AnchorPoint = Vector2.new(0.5, if narrow then 0 else 1)
-	toast.Position = if narrow then UDim2.new(0.5, 0, 0, 62) else UDim2.new(0.5, 0, 1, -70)
+	toast.Position = if narrow then UDim2.new(0.5, 0, 0, 117) else UDim2.new(0.5, 0, 1, -70)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(positionToast)
 positionToast()
@@ -9228,6 +9230,8 @@ end
 
 local function notice(state: string)
 	profile = nil
+	wallet(nil)
+	panel.Visible = true
 	preview = nil
 	active, view, result, lastDraw = false, nil, nil, nil
 	showAcquisition(nil, nil, false, false)
@@ -9354,15 +9358,21 @@ local function accept(snapshot, offer, drawId)
 	preview = nil
 end
 
-acquired.OnClientEvent:Connect(function(snapshot, offer, drawId)
+acquired.OnClientEvent:Connect(function(snapshot, offer, drawId, balance, gain)
 	if notices[dataState()] then return end
+	if balance then wallet(balance) end
+	if gain and gain > 0 then
+		table.insert(queue, "+" .. gain .. " Ouro")
+		if not notification then nextNotice() end
+	end
+	if not snapshot then return end
 	accept(snapshot, offer, drawId)
 	if gui.Shade.Visible then render() end
 end)
 
 onAction = function(action: string, id: string?)
 	if busy or notices[dataState()] or (not profile and action ~= "Read") then
-		return
+		return "Busy"
 	end
 	if action == "Preview" or action == "Back" then
 		preview = if action == "Preview" then id else nil
@@ -9373,7 +9383,7 @@ onAction = function(action: string, id: string?)
 	busy = true
 	local draw = action == "Summon"
 	if draw then showAcquisition(profile, view, true, true, "Sorteando…", false) end
-	local ok, snapshot, problem, offer, drawId = pcall(function()
+	local ok, snapshot, problem, offer, drawId, balance = pcall(function()
 		if draw then return request:InvokeServer(action, id, view.Token) end
 		return request:InvokeServer(action, id)
 	end)
@@ -9381,8 +9391,9 @@ onAction = function(action: string, id: string?)
 	local state = dataState()
 	if notices[state] then
 		notice(state)
-		return
+		return "Unavailable"
 	end
+	if ok and balance then wallet(balance) end
 	if draw and (not ok or problem) then
 		failed = true
 		result = messages[problem] or "Não foi possível invocar."
@@ -9399,7 +9410,19 @@ onAction = function(action: string, id: string?)
 	if (not ok or problem) and state ~= "SaveFailed" then
 		panel.Status.Text = messages[problem] or "Ação indisponível. Tente novamente."
 	end
+	if not ok then return "Unknown" end
+	return problem
 end
+
+wallet = Economy.new(gui, function()
+	panel.Visible = false
+	showPanel(true)
+end, function()
+	panel.Visible = true
+	showPanel(false)
+end, function(token)
+	return onAction("Exchange", token)
+end)
 
 showAcquisition = AcquisitionPanel.new(panel, function()
 	if not busy and view and view.Banner then onAction("Summon", view.Banner.Id) end
@@ -10144,6 +10167,180 @@ return Panel]]></ProtectedString>
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b0000434f</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX6C4AA117C54B4DAEBF32609FFC4A8B86">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[-- A carteira é uma projeção da sessão. Nenhum saldo é calculado pelo cliente.
+local Controller = {}
+local dark = Color3.fromHex("111B30")
+local tile = Color3.fromHex("20314C")
+local gold = Color3.fromHex("FFCF70")
+local mint = Color3.fromHex("77E5C2")
+local white = Color3.fromHex("F3F7FF")
+local muted = Color3.fromHex("BDCCE5")
+local warning = Color3.fromHex("FFAB92")
+local errors = {
+	NoGold = "Ouro insuficiente para a troca.",
+	TicketLimit = "Limite de tickets atingido.",
+	StaleExchange = "Pedido já usado. Confira o saldo atualizado.",
+	Busy = "Aguarde a gravação em andamento.",
+	Pending = "Troca pendente. Aguardando confirmação.",
+	RateLimited = "Muitas ações. Aguarde um instante.",
+	Unknown = "Sem confirmação. Confira o saldo antes de tentar de novo.",
+}
+
+local function box(parent, kind, name, color, x, y, w, h)
+	local ui = Instance.new(kind)
+	ui.Name = name
+	ui.Size = UDim2.fromOffset(w, h)
+	ui.Position = UDim2.fromOffset(x, y)
+	ui.BackgroundColor3 = color
+	ui.BorderSizePixel = 0
+	if ui:IsA("TextButton") then
+		ui.Text = ""
+		ui.Font = Enum.Font.GothamBold
+		ui.TextSize = 15
+		ui.TextColor3 = dark
+	end
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = ui
+	ui.Parent = parent
+	return ui
+end
+
+local function label(parent, name, value, color, size, x, y, w, h)
+	local text = Instance.new("TextLabel")
+	text.Name = name
+	text.Text = value
+	text.TextColor3 = color
+	text.Font = Enum.Font.GothamBold
+	text.BackgroundTransparency = 1
+	text.Position = UDim2.fromOffset(x, y)
+	text.Size = UDim2.fromOffset(w, h)
+	text.TextScaled = true
+	text.TextWrapped = true
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = size
+	limit.Parent = text
+	text.Parent = parent
+	return text
+end
+
+function Controller.new(gui, open, close, confirm)
+	local hud = box(gui, "TextButton", "Wallet", dark, 12, 8, 240, 48)
+	hud.Visible = false
+	local cash = label(hud, "Gold", "", gold, 16, 4, 4, 81, 23)
+	label(hud, "GoldLabel", "OURO", muted, 10, 4, 26, 81, 16)
+	local tickets = label(hud, "Tickets", "", mint, 16, 86, 4, 72, 23)
+	label(hud, "TicketsLabel", "TICKETS", muted, 10, 86, 26, 72, 16)
+	local link = box(hud, "Frame", "Link", tile, 161, 6, 73, 36)
+	label(link, "Caption", "Trocar", white, 14, 2, 0, 69, 36)
+
+	local panel = box(gui.Shade, "Frame", "Exchange", dark, 0, 0, 360, 264)
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.Position = UDim2.fromScale(0.5, 0.5)
+	panel.Visible = false
+	local scale = Instance.new("UIScale")
+	scale.Parent = panel
+	local guiService = game:GetService("GuiService")
+	local function layout()
+		local size = gui.AbsoluteSize
+		local inset = guiService.TopbarInset
+		local separate = inset.Width >= 336 and inset.Height >= 54
+		hud.Position = UDim2.fromOffset(12, if separate or size.X >= 860 then 8 else 62)
+		scale.Scale = math.clamp(math.min((size.X - 16) / 360, (size.Y - 12) / 264), 0.5, 1)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	guiService:GetPropertyChangedSignal("TopbarInset"):Connect(layout)
+	layout()
+	local title = label(panel, "Title", "Trocar ouro", white, 22, 20, 13, 260, 34)
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	local back = box(panel, "TextButton", "Close", tile, 306, 9, 44, 44)
+	back.Text = "×"
+	back.TextColor3 = white
+	back.TextSize = 22
+	local balance = label(panel, "Balance", "", muted, 14, 20, 52, 320, 23)
+	local debit = box(panel, "Frame", "Cost", tile, 20, 87, 136, 68)
+	local credit = box(panel, "Frame", "Receive", tile, 204, 87, 136, 68)
+	label(debit, "Label", "CUSTO", muted, 11, 4, 8, 128, 18)
+	label(credit, "Label", "RECEBE", muted, 11, 4, 8, 128, 18)
+	local cost = label(debit, "Value", "", gold, 19, 4, 26, 128, 32)
+	local amount = label(credit, "Value", "", mint, 19, 4, 26, 128, 32)
+	label(panel, "Arrow", "→", muted, 24, 156, 88, 48, 66)
+	local message = label(panel, "Feedback", "", muted, 14, 14, 159, 332, 42)
+	local button = box(panel, "TextButton", "Confirm", gold, 20, 202, 320, 46)
+	local wallet, waiting, feedback, failed
+	local function draw()
+		hud.Visible = wallet ~= nil and not gui.Shade.Visible
+		if not wallet then return end
+		cash.Text = tostring(wallet.Gold)
+		tickets.Text = tostring(wallet.Tickets)
+		link.Visible = wallet.Token ~= nil
+		hud.Size = UDim2.fromOffset(if link.Visible then 240 else 163, 48)
+		balance.Text = string.format("Saldo   %s ouro   ·   %s tickets", tostring(wallet.Gold), tostring(wallet.Tickets))
+		cost.Text = wallet.Cost .. " ouro"
+		amount.Text = wallet.Amount .. (if wallet.Amount == 1 then " ticket" else " tickets")
+		local low = wallet.Gold < wallet.Cost
+		message.Text = feedback or (if low then errors.NoGold else "Confira os valores antes de confirmar.")
+		message.TextColor3 = if feedback then (if failed then warning else mint) elseif low then warning else muted
+		button.Active = not waiting and not low
+		button.BackgroundColor3 = if button.Active then gold else muted
+		button.Text = if waiting then "Aguardando…" else "Confirmar troca"
+	end
+	gui.Shade:GetPropertyChangedSignal("Visible"):Connect(draw)
+	hud.Activated:Connect(function()
+		if not wallet or not wallet.Token then return end
+		feedback = nil
+		panel.Visible = true
+		open()
+		draw()
+	end)
+	back.Activated:Connect(function()
+		panel.Visible = false
+		close()
+	end)
+	button.Activated:Connect(function()
+		if waiting or not button.Active or not wallet or not panel.Visible then return end
+		waiting = wallet.Token
+		feedback = nil
+		draw()
+		local problem = confirm(waiting)
+		if problem and waiting then
+			feedback, failed = errors[problem] or errors.Unknown, true
+			if problem ~= "Pending" then waiting = nil end
+		elseif not problem then
+			feedback, failed, waiting = "Troca confirmada. Ticket recebido!", false, nil
+		end
+		draw()
+	end)
+	return function(value)
+		if value and wallet and value.Revision < wallet.Revision then return end
+		if not value then
+			panel.Visible = false
+			waiting = nil
+		elseif waiting and value.Token ~= waiting then
+			feedback, failed, waiting = "Troca confirmada. Ticket recebido!", false, nil
+		end
+		wallet = value
+		draw()
+	end
+end
+
+return Controller
+]]></ProtectedString>
+					<string name="ScriptGuid">{758BE27E-4591-463B-84D8-71FE263C54DC}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">EconomyController</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b000072d2</UniqueId>
 				</Properties>
 			</Item>
 		</Item>
@@ -11816,6 +12013,7 @@ export type Profile = {
 	SchemaVersion: number,
 	UserId: number,
 	StarterId: string?,
+	Gold: number,
 	Tickets: number,
 	RaiderKills: {string},
 	QuestRewardId: string?,
@@ -12126,6 +12324,7 @@ return table.freeze({Entries = table.freeze(entries), resolve = resolve})
 				<Properties>
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
+local Currency = require(script.Parent.Economy.EconomyConfig).Currencies
 local Config = require(script.Parent.Acquisition.AcquisitionConfig)
 local Acquisition = require(script.Parent.Acquisition.HeroAcquisitionService)
 local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
@@ -12139,7 +12338,7 @@ function Profiles.new(userId: number): Profile
 		SchemaVersion = Schema.Version,
 		UserId = userId,
 		StarterId = nil,
-		Tickets = Config.InitialTickets, RaiderKills = {}, QuestRewardId = nil,
+		Gold = Currency.Gold.Initial, Tickets = Config.InitialTickets, RaiderKills = {}, QuestRewardId = nil,
 		Inventory = {},
 		Team = {},
 	}
@@ -12201,6 +12400,7 @@ local Entities = require(script.Parent.World.HeroEntityService)
 local request = ReplicatedStorage.Heroes.Request
 local progression = ReplicatedStorage.Heroes.ProgressChanged
 local acquisitionChanged = ReplicatedStorage.Heroes.AcquisitionChanged
+local Economy = require(script.Parent.Economy.EconomyService)
 local Summon = require(script.Parent.Acquisition.SummonService)
 
 local WINDOW_SECONDS = 1
@@ -12241,10 +12441,16 @@ local function open(player: Player)
 		local session = sessions[player]
 		return not stopping and player.Parent == Players and session ~= nil and session.data == data
 	end
+	local function publish(profile, full: boolean, drawId: string?)
+		if not connected() or data.awaiting then return end
+		local wallet = Economy.view(profile, data.exchangeToken, data.revision)
+		local gain = data.unannounced
+		data.unannounced = 0
+		acquisitionChanged:FireClient(player, if full then profile else nil,
+			if full then Summon.view(profile, data.drawToken, data.revision) else nil, drawId, wallet, gain)
+	end
 	data.onAcquired = function(profile, drawId)
-		if connected() then
-			acquisitionChanged:FireClient(player, profile, Summon.view(profile, data.drawToken, data.revision), drawId)
-		end
+		publish(profile, true, drawId)
 	end
 	Entities.attach(player, function()
 		return Store.read(data)
@@ -12264,8 +12470,9 @@ local function open(player: Player)
 		progression:FireClient(player, id, hero.Level, hero.XP, amount, before)
 		return true
 	end, function(kind: string, cycle: string)
-		if connected() then
-			Store.victory(data, kind, cycle)
+		if connected() and Store.victory(data, kind, cycle) and not data.awaiting then
+			local profile = Store.read(data)
+			if profile then publish(profile, false, nil) end
 		end
 	end)
 	sessions[player] = {data = data, windowStart = os.clock(), count = 0}
@@ -12288,7 +12495,7 @@ end
 -- O jogador vem do Roblox. O cliente só escolhe a operação e o identificador.
 request.OnServerInvoke = function(player: Player, action: unknown, id: unknown, ...: unknown)
 	local session = sessions[player]
-	if not session or stopping then
+	if not session or stopping or player.Parent ~= Players or session.data.userId ~= player.UserId then
 		return nil, "NoSession"
 	end
 	local now = os.clock()
@@ -12310,7 +12517,8 @@ request.OnServerInvoke = function(player: Player, action: unknown, id: unknown, 
 		if not current or data.awaiting then
 			return nil, problem or "Pending"
 		end
-		return current, problem, Summon.view(current, data.drawToken, data.revision), drawId
+		return current, problem, Summon.view(current, data.drawToken, data.revision), drawId,
+			Economy.view(current, data.exchangeToken, data.revision)
 	end
 	if action == "Summon" then
 		local token = ...
@@ -12323,6 +12531,10 @@ request.OnServerInvoke = function(player: Player, action: unknown, id: unknown, 
 	end
 	if type(action) ~= "string" or select("#", ...) > 0 then
 		return nil, "BadRequest"
+	end
+	if action == "Exchange" then
+		if type(id) ~= "string" or #id ~= 36 then return nil, "BadRequest" end
+		return snapshot(Store.exchange(data, id), nil)
 	end
 	if action == "Read" and id == nil then
 		return snapshot(nil, nil)
@@ -12446,7 +12658,9 @@ local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
 local Experience = require(script.Parent.Parent.Progression.ExperienceService)
 type Profile = Catalog.Profile
 local Config = require(script.Parent.Parent.Acquisition.AcquisitionConfig)
-local Schema = {Version = 3}
+local Economy = require(script.Parent.Parent.Economy.EconomyService)
+local Currency = require(script.Parent.Parent.Economy.EconomyConfig).Currencies
+local Schema = {Version = 4}
 
 local function integer(value: any, minimum: number): boolean
 	return type(value) == "number" and value >= minimum and value <= 9007199254740991 and value % 1 == 0
@@ -12474,6 +12688,8 @@ local profileFields = table.clone(previousFields)
 profileFields.Tickets = true
 profileFields.RaiderKills = true
 profileFields.QuestRewardId = true
+local currentFields = table.clone(profileFields)
+currentFields.Gold = true
 local heroFields = table.clone(previousHero)
 heroFields.Origin = true
 
@@ -12483,13 +12699,16 @@ function Schema.copy(data: any, userId: number): Profile?
 		return nil
 	end
 	local legacy = data.SchemaVersion == 1 or data.SchemaVersion == 2
-	if (not legacy and data.SchemaVersion ~= Schema.Version)
-		or not knownFields(data, if legacy then previousFields else profileFields) then
+	local v3 = data.SchemaVersion == 3
+	if (not legacy and not v3 and data.SchemaVersion ~= Schema.Version)
+		or not knownFields(data, if legacy then previousFields elseif v3 then profileFields else currentFields) then
 		return nil
 	end
+	local gold = if legacy or v3 then Currency.Gold.Initial else data.Gold
+	if not Economy.valid("Gold", gold) then return nil end
 	local tickets = if legacy then Config.InitialTickets else data.Tickets
 	local kills = if legacy then {} else data.RaiderKills
-	if not integer(tickets, 0) or type(kills) ~= "table" then
+	if not Economy.valid("Tickets", tickets) or type(kills) ~= "table" then
 		return nil
 	end
 	local recorded = {}
@@ -12578,7 +12797,7 @@ function Schema.copy(data: any, userId: number): Profile?
 		SchemaVersion = Schema.Version,
 		UserId = userId,
 		StarterId = starter,
-		Tickets = tickets, RaiderKills = table.clone(kills), QuestRewardId = claim,
+		Gold = gold, Tickets = tickets, RaiderKills = table.clone(kills), QuestRewardId = claim,
 		Inventory = inventory,
 		Team = team,
 	}
@@ -12731,7 +12950,9 @@ type Profile = typeof(Profiles.new(0))
 type Record = Schema.Record
 type Adapter = {update: (string, number, (any) -> any) -> any}
 
-local Acquisition = require(script.Parent.Parent.Acquisition.HeroAcquisitionService)
+local Economy = require(script.Parent.Parent.Economy.EconomyService)
+local EconomyConfig = require(script.Parent.Parent.Economy.EconomyConfig)
+local Rewards = require(script.Parent.Parent.Economy.RewardService)
 local Summon = require(script.Parent.Parent.Acquisition.SummonService)
 local Store = {}
 export type Session = {
@@ -12740,6 +12961,7 @@ export type Session = {
 	profile: Profile?, status: string,
 	revision: number, savedRevision: number, nextSave: number, urgent: boolean,
 	busy: boolean, closing: boolean, closed: boolean,
+	exchangeToken: string, exchangeRevision: number?, unannounced: number,
 	drawToken: string, awaiting: number?, drawId: string?, onAcquired: ((Profile, string?) -> ())?,
 }
 
@@ -12750,6 +12972,7 @@ function Store.new(adapter: Adapter, userId: number, publish: (string) -> ()): S
 		adapter = adapter, publish = publish, profile = nil, status = "Loading",
 		revision = 0, savedRevision = 0, nextSave = 0, urgent = false,
 		busy = false, closing = false, closed = false,
+		exchangeToken = HttpService:GenerateGUID(false), exchangeRevision = nil, unannounced = 0,
 		drawToken = HttpService:GenerateGUID(false), awaiting = nil, drawId = nil, onAcquired = nil,
 	}
 end
@@ -12808,7 +13031,11 @@ local function commit(session: Session, snapshot: Profile?, release: boolean): (
 				rejection = "InvalidData"
 				return nil
 			end
-			if snapshot.Tickets > previous.Tickets or (previous.QuestRewardId and previous.QuestRewardId ~= snapshot.QuestRewardId) then
+			-- Apenas uma troca autorizada em trânsito pode aumentar os tickets.
+			-- Na repetição após confirmação perdida, o saldo já pode ser igual.
+			local increase = snapshot.Tickets - previous.Tickets
+			if (increase > 0 and (not session.exchangeRevision or increase ~= EconomyConfig.Exchange.Amount))
+				or (previous.QuestRewardId and previous.QuestRewardId ~= snapshot.QuestRewardId) then
 				rejection = "InvalidData"
 				return nil
 			end
@@ -12934,6 +13161,9 @@ function Store.save(session: Session): boolean
 		session.expiresAt = record.Lock.ExpiresAt
 	end
 	session.savedRevision = revision
+	if session.exchangeRevision and revision >= session.exchangeRevision then
+		session.exchangeRevision = nil
+	end
 	session.nextSave = os.clock() + Config.AutoSaveSeconds
 	status(session, "Ready")
 	if session.awaiting and revision >= session.awaiting then
@@ -12979,6 +13209,26 @@ function Store.summon(session: Session, bannerId: string, token: string): (strin
 	return id, nil
 end
 
+-- A chave é exclusiva desta sessão e desta oferta. Nem uma nova tentativa de
+-- gravação nem uma leitura do cliente voltam a executar o débito.
+function Store.exchange(session: Session, token: string): string?
+	local profile = Store.read(session)
+	if not profile or profile.UserId ~= session.userId then return "Unavailable" end
+	if not Schema.guid(token) or token ~= session.exchangeToken then return "StaleExchange" end
+	if session.busy or session.awaiting or session.status ~= "Ready" then return "Busy" end
+	local nextToken = HttpService:GenerateGUID(false)
+	local problem = Economy.exchange(profile)
+	if problem then return problem end
+	session.exchangeToken = nextToken
+	session.revision += 1
+	session.exchangeRevision = session.revision
+	session.awaiting = session.revision
+	local saved = Store.save(session)
+	if not Store.read(session) then return "Unavailable" end
+	if not saved or session.exchangeRevision then return "Pending" end
+	return nil
+end
+
 local function urgent(session: Session)
 	session.urgent = true
 	task.defer(function()
@@ -12991,13 +13241,18 @@ end
 -- Não suspender a simulação de combate enquanto o armazenamento responde.
 function Store.victory(session: Session, kind: string, cycle: string): boolean
 	local profile = Store.read(session)
-	if not profile or profile.UserId ~= session.userId or not Schema.guid(cycle)
-		or not Acquisition.victory(profile, kind, cycle) then
+	if not profile or profile.UserId ~= session.userId or not Schema.guid(cycle) then
 		return false
 	end
+	local gold, quest = Rewards.claim(profile, kind, cycle)
+	if not quest and gold == 0 then return false end
 	session.revision += 1
-	session.awaiting = session.revision
-	urgent(session)
+	session.unannounced += gold
+	-- Somente a missão exige confirmação imediata. Ouro usa o salvamento periódico.
+	if quest then
+		session.awaiting = session.revision
+		urgent(session)
+	end
 	return true
 end
 
@@ -13924,15 +14179,15 @@ return table.freeze({
 return {
 	Dummy = {
 		Name = "Boneco de treino", Offset = Vector3.new(-15, 0, -5),
-		XP = 5, Health = 100, Attack = 0, Defense = 0, AttackSpeed = 0, MoveSpeed = 0, Range = 0,
+		XP = 5, Gold = 0, Health = 100, Attack = 0, Defense = 0, AttackSpeed = 0, MoveSpeed = 0, Range = 0,
 	},
 	Raider = {
 		Name = "Saqueador", Offset = Vector3.new(0, 0, -8),
-		XP = 25, Health = 76, Attack = 13, Defense = 8, AttackSpeed = 0.85, MoveSpeed = 8, Range = 4.8,
+		XP = 25, Gold = 20, Health = 76, Attack = 13, Defense = 8, AttackSpeed = 0.85, MoveSpeed = 8, Range = 4.8,
 	},
 	Brute = {
 		Name = "Colosso de ferro", Offset = Vector3.new(15, 0, -5),
-		XP = 75, Health = 245, Attack = 25, Defense = 45, AttackSpeed = 1.15, MoveSpeed = 8, Range = 5,
+		XP = 75, Gold = 60, Health = 245, Attack = 25, Defense = 45, AttackSpeed = 1.15, MoveSpeed = 8, Range = 5,
 	},
 }
 ]]></ProtectedString>
@@ -14210,6 +14465,7 @@ function Enemies.refresh(now)
 		table.clear(enemy.attackers)
 		if not Enemies.valid(enemy) and (not enemy.removedAt or now >= enemy.removedAt) then
 			Contribution.clear(enemy)
+			enemy.paid = nil
 			live[id] = nil
 			Movement.remove(enemy.unit)
 			if not spawnAt[enemy.kind] then
@@ -14872,6 +15128,7 @@ return Experience]]></ProtectedString>
 					<Properties>
 						<Content name="LinkedSource"><null></null></Content>
 						<ProtectedString name="Source"><![CDATA[local Config = require(game:GetService("ReplicatedStorage").Heroes.ProgressionConfig)
+local Rewards = require(script.Parent.Parent.Economy.RewardService)
 local Contribution = {}
 
 -- Uma tabela por vida do inimigo. O objeto owner identifica uma única sessão do servidor.
@@ -14943,7 +15200,7 @@ function Contribution.finish(enemy, onLevelChanged)
 		end
 		-- Só uma vitória por proprietário, mesmo com vários participantes ou no nível MAX.
 		if qualified and owner.victory then
-			owner.victory(enemy.kind, enemy.id)
+			Rewards.dispatch(owner, enemy)
 		end
 	end
 end
@@ -14987,12 +15244,13 @@ return Contribution]]></ProtectedString>
 						<Content name="LinkedSource"><null></null></Content>
 						<ProtectedString name="Source"><![CDATA[--!strict
 local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+local Resources = require(script.Parent.Parent.Economy.EconomyConfig).Currencies
 local studio = game:GetService("RunService"):IsStudio()
 
 -- Apenas Starter está habilitado fora do Studio nesta etapa.
 return table.freeze({
 	Development = studio,
-	InitialTickets = if studio then 10 else 0,
+	InitialTickets = Resources.Tickets.Initial,
 	Sources = {
 		Starter = {Copies = false},
 		Summon = {Copies = true},
@@ -15062,6 +15320,7 @@ local HttpService = game:GetService("HttpService")
 local shared = game:GetService("ReplicatedStorage").Heroes
 local Catalog = require(shared.Catalog)
 local Progression = require(shared.ProgressionConfig)
+local Economy = require(script.Parent.Parent.Economy.EconomyService)
 local Config = require(script.Parent.AcquisitionConfig)
 type Profile = Catalog.Profile
 local Acquisition = {}
@@ -15139,7 +15398,7 @@ function Acquisition.summon(profile: Profile, id: string, banner: any): (string?
 		return nil, "Unavailable"
 	end
 	local cost = banner.Cost
-	if type(cost) ~= "number" or cost % 1 ~= 0 or cost < 1 or profile.Tickets < cost then
+	if not Economy.canSpend("Tickets", profile.Tickets, cost) then
 		return nil, "NoTickets"
 	end
 	local hero, problem = grant(profile, id, "Summon", banner.Id)
@@ -15187,6 +15446,7 @@ return Acquisition]]></ProtectedString>
 						<Content name="LinkedSource"><null></null></Content>
 						<ProtectedString name="Source"><![CDATA[--!strict
 local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+local Economy = require(script.Parent.Parent.Economy.EconomyService)
 local Config = require(script.Parent.AcquisitionConfig)
 local Acquisition = require(script.Parent.HeroAcquisitionService)
 local Summons = require(script.Parent.SummonCatalog)
@@ -15246,7 +15506,7 @@ function Summon.draw(profile: Catalog.Profile, bannerId: string): (string?, stri
 	if not pool or pool.Id ~= bannerId then
 		return nil, "InvalidBanner"
 	end
-	if profile.Tickets < pool.Cost then
+	if not Economy.canSpend("Tickets", profile.Tickets, pool.Cost) then
 		return nil, "NoTickets"
 	end
 	return Acquisition.summon(profile, Summon.pick(pool, random), banner)
@@ -15275,6 +15535,179 @@ return Summon]]></ProtectedString>
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b0000434d</UniqueId>
+					</Properties>
+				</Item>
+			</Item>
+			<Item class="Folder" referent="RBX7DBCF59EE661402E853FABE9F5E56C44">
+				<Properties>
+					<Content name="ExplorerIconContent">
+						<null></null>
+					</Content>
+					<Color3 name="IconTint">
+						<R>0</R>
+						<G>0</G>
+						<B>0</B>
+					</Color3>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Economy</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b000072cb</UniqueId>
+				</Properties>
+				<Item class="ModuleScript" referent="RBX5E8D068B31924AC797B17C593AF3A4FE">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+-- Chaves iguais às do perfil. Tickets continua sendo o campo original da versão 3.
+local studio = game:GetService("RunService"):IsStudio()
+return table.freeze({
+	Currencies = table.freeze({
+		Gold = table.freeze({Name = "Ouro", Initial = 0, Limit = 2147483647}),
+		Tickets = table.freeze({Name = "Tickets", Initial = if studio then 10 else 0, Limit = 9007199254740991}),
+	}),
+	Exchange = table.freeze({Enabled = studio, Cost = 100, Amount = 1}),
+	-- Apenas Combat e a missão de teste têm produtores nesta versão.
+	Sources = table.freeze({
+		Combat = true, StoryQuest = false, HeroQuest = studio, SecretQuest = false,
+		BossReward = false, DungeonReward = false, Achievement = false, Event = false,
+	}),
+})
+]]></ProtectedString>
+						<string name="ScriptGuid">{7E440A05-B82E-4726-BEDB-5DD0DBA665AC}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">EconomyConfig</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b000072cc</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX3DBE6843EC4445B08B2C9E21F1FCAF9F">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+local Config = require(script.Parent.EconomyConfig)
+local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+type Profile = Catalog.Profile
+local Economy = {}
+local currencies: {[string]: {Name: string, Initial: number, Limit: number}} = Config.Currencies
+
+function Economy.valid(key: string, value: any): boolean
+	local spec = currencies[key]
+	return spec ~= nil and type(value) == "number" and value >= 0
+		and value <= spec.Limit and value % 1 == 0
+end
+
+-- Validar antes de somar evita ultrapassar a faixa exata de inteiros.
+function Economy.canSpend(key: string, balance: number, cost: number): boolean
+	return Economy.valid(key, balance) and Economy.valid(key, cost) and cost > 0 and balance >= cost
+end
+
+function Economy.creditGold(profile: Profile, amount: number): number
+	if not Economy.valid("Gold", amount) or not Economy.valid("Gold", profile.Gold) then
+		return 0
+	end
+	local actual = math.min(amount, Config.Currencies.Gold.Limit - profile.Gold)
+	profile.Gold += actual
+	return actual
+end
+
+-- A oferta tem uma única direção. Nunca recebe custo ou quantidade do cliente.
+function Economy.exchange(profile: Profile): string?
+	local offer = Config.Exchange
+	if not offer.Enabled or not profile.StarterId then return "Unavailable" end
+	if not Economy.canSpend("Gold", profile.Gold, offer.Cost) then return "NoGold" end
+	if not Economy.valid("Tickets", profile.Tickets) or not Economy.valid("Tickets", offer.Amount)
+		or offer.Amount < 1 or offer.Amount > Config.Currencies.Tickets.Limit - profile.Tickets then
+		return "TicketLimit"
+	end
+	profile.Gold, profile.Tickets = profile.Gold - offer.Cost, profile.Tickets + offer.Amount
+	return nil
+end
+
+function Economy.view(profile: Profile, token: string, revision: number)
+	if not profile.StarterId then return nil end
+	local offer = Config.Exchange
+	return {
+		Gold = profile.Gold, Tickets = profile.Tickets, Revision = revision,
+		Token = if offer.Enabled then token else nil, Cost = offer.Cost, Amount = offer.Amount,
+	}
+end
+
+return Economy
+]]></ProtectedString>
+						<string name="ScriptGuid">{04741C51-43FA-4E84-A3CB-2CB9673D5CA7}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">EconomyService</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b000072ce</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBXA2A9F05C9FB748AC939BC1A34920F0B9">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+local Economy = require(script.Parent.EconomyService)
+local Config = require(script.Parent.EconomyConfig)
+local Enemies = require(script.Parent.Parent.Combat.EnemyCatalog)
+local Acquisition = require(script.Parent.Parent.Acquisition.HeroAcquisitionService)
+local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+type Profile = Catalog.Profile
+local Rewards = {}
+
+-- Só existe durante a liquidação síncrona de uma vida. A chave é a referência
+-- privada do perfil elegível, não um ID escolhido pelo cliente.
+local pending: {[Profile]: {kind: string, cycle: string}} = {}
+
+function Rewards.dispatch(owner: any, enemy: any)
+	if not Config.Sources.Combat or not owner.victory or not enemy.removedAt
+		or enemy.vitals.hp ~= 0 or enemy.ledger ~= nil or not Enemies[enemy.kind] then return end
+	local profile = owner.readProfile()
+	if not profile or profile ~= owner.profile or profile.UserId ~= owner.player.UserId then return end
+	enemy.paid = enemy.paid or {}
+	if pending[profile] or enemy.paid[profile.UserId] then return end
+	enemy.paid[profile.UserId] = true
+	pending[profile] = {kind = enemy.kind, cycle = enemy.id}
+	local ok, err = pcall(owner.victory, enemy.kind, enemy.id)
+	pending[profile] = nil
+	if not ok then warn("Falha ao distribuir vitória", enemy.id, err) end
+end
+
+-- XP é liquidado por herói no registro de contribuição. Moeda e missão são
+-- liquidadas juntas por proprietário. O recebimento único continua no perfil.
+function Rewards.claim(profile: Profile, kind: string, cycle: string): (number, boolean)
+	local order = pending[profile]
+	if not order or order.kind ~= kind or order.cycle ~= cycle then return 0, false end
+	pending[profile] = nil
+	local gold = Economy.creditGold(profile, Enemies[kind].Gold)
+	local quest = Config.Sources.HeroQuest and Acquisition.victory(profile, kind, cycle)
+	return gold, quest
+end
+
+return Rewards
+]]></ProtectedString>
+						<string name="ScriptGuid">{5F63AD2F-206C-45E0-8B22-584DA96C3D01}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">RewardService</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b000072d0</UniqueId>
 					</Properties>
 				</Item>
 			</Item>
