@@ -132,9 +132,9 @@
 		<Item class="Camera" referent="RBXEBDBD863C2544BBF8FFBE2B75962CC26">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>-18.1448383</X>
-					<Y>13.6619511</Y>
-					<Z>-19.9861603</Z>
+					<X>-87.8734283</X>
+					<Y>37.4875526</Y>
+					<Z>-33.6842308</Z>
 					<R00>-0.706153572</R00>
 					<R01>0.312962681</R01>
 					<R02>-0.635138988</R02>
@@ -150,9 +150,9 @@
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>-16.8745594</X>
-					<Y>12.7779484</Y>
-					<Z>-18.7192993</Z>
+					<X>-86.6031494</X>
+					<Y>36.60355</Y>
+					<Z>-32.4173698</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -8922,6 +8922,11 @@ function Cards.create(list: ScrollingFrame, definition: Catalog.Definition, hero
 	badge.TextXAlignment = Enum.TextXAlignment.Center
 	round(badge, 14)
 	label(card, "HeroName", definition.Name, 78, 11, 30, 22, WHITE)
+	if hero then
+		local tag = label(card, "Copy", "#" .. string.upper(string.sub(hero.Id, 1, 5)), 0, 12, 25, 12, MUTED)
+		tag.TextXAlignment = Enum.TextXAlignment.Right
+		tag.Size = UDim2.fromOffset(60, 25)
+	end
 	local role = element.Name .. "  ·  " .. Catalog.Classes[definition.Class]
 	label(card, "Role", role, 78, 39, 28, 14, color)
 
@@ -8992,6 +8997,11 @@ function Cards.layout(list: ScrollingFrame, cards: {Frame}, inventory: boolean)
 			local button = card:FindFirstChild("Action") :: TextButton
 			local role = card:FindFirstChild("Role") :: TextLabel
 			role.Size = UDim2.fromOffset(leftWidth - 78 - PAD, 28)
+			local copy = card:FindFirstChild("Copy") :: TextLabel
+			copy.Position = UDim2.fromOffset(leftWidth - PAD - 60, 12)
+			local heroName = card:FindFirstChild("HeroName") :: TextLabel
+			heroName.Size = UDim2.fromOffset(leftWidth - 78 - PAD - 61, 30)
+			heroName.TextSize = if leftWidth < 300 then 16 else 20
 			title.TextSize = if inner < 266 then 12 else 13
 			title.Size = UDim2.fromOffset(inner - 90, 22)
 			xp.TextSize = title.TextSize
@@ -9055,6 +9065,8 @@ local Progression = require(heroes:WaitForChild("ProgressionConfig"))
 local changes = heroes:WaitForChild("ProgressChanged")
 local Cards = require(script.Parent:WaitForChild("HeroCards"))
 local request = heroes:WaitForChild("Request")
+local AcquisitionPanel = require(script.Parent:WaitForChild("AcquisitionPanel"))
+local acquired = heroes:WaitForChild("AcquisitionChanged")
 local gui = player:WaitForChild("PlayerGui"):WaitForChild("HeroUI")
 local panel = gui.Shade.Panel
 local list = panel.Cards
@@ -9092,11 +9104,19 @@ local queue = {}
 local DISPLAY_SECONDS = 3.2
 local preview: string? = nil
 local busy = false
+local view, result, lastDraw = nil, nil, nil
+local active, failed = false, false
+local showAcquisition
 local cards: {Frame} = {}
 local messages = {
 	RateLimited = "Muitas ações. Tente novamente em um instante.",
 	AlreadyChosen = "Você já escolheu seu herói inicial.",
 	TeamFull = "Equipe cheia. Desequipe um herói primeiro.",
+	NoTickets = "Tickets insuficientes.",
+	Busy = "Aguarde o salvamento.",
+	StaleDraw = "Solicitação já utilizada. Confira o inventário.",
+	Pending = "Salvamento pendente. Aguarde a confirmação.",
+	InvalidBanner = "Invocação indisponível.",
 }
 
 local notices = {
@@ -9176,6 +9196,8 @@ end
 local function notice(state: string)
 	profile = nil
 	preview = nil
+	active, view, result, lastDraw = false, nil, nil, nil
+	showAcquisition(nil, nil, false, false)
 	clear()
 	panel.Title.Text = notices[state][1]
 	panel.Notice.Text = notices[state][2]
@@ -9193,13 +9215,25 @@ local function render()
 	list.Visible = true
 	local inventory = profile.StarterId ~= nil
 	panel.Close.Visible = inventory
+	showAcquisition(profile, view, active, busy, result, failed)
+	if active and inventory and view then
+		panel.Title.Text = "Invocação"
+		list.Visible = false
+		footer()
+		return
+	end
 	if inventory then
 		panel.Title.Text = "Meus heróis"
 		local ids = {}
 		for id in profile.Inventory do
 			table.insert(ids, id)
 		end
-		table.sort(ids)
+		table.sort(ids, function(a, b)
+			if a == b then return false end
+			local focus = lastDraw or profile.QuestRewardId
+			if a == focus or b == focus then return a == focus end
+			return a < b
+		end)
 		for _, id in ids do
 			local hero = profile.Inventory[id]
 			local equipped = table.find(profile.Team, id) ~= nil
@@ -9264,6 +9298,35 @@ changes.OnClientEvent:Connect(function(id, level, xp, amount, previous)
 	end
 end)
 
+local function accept(snapshot, offer, drawId)
+	if view and (not offer or offer.Revision < view.Revision) then
+		return
+	end
+	local earned = profile and not profile.QuestRewardId and snapshot.QuestRewardId
+	profile, view = snapshot, offer
+	for heroId, hero in snapshot.Inventory do
+		merge(hero, latest[heroId])
+	end
+	if drawId and snapshot.Inventory[drawId] then
+		lastDraw = drawId
+		local name = Catalog.Definitions[snapshot.Inventory[drawId].DefinitionId].Name
+		result = "Você recebeu " .. name .. "!" .. (if snapshot.Tickets == 0 then "  ·  Sem tickets" else "")
+		failed = false
+	end
+	if earned then
+		lastDraw = nil
+		table.insert(queue, "Missão concluída  ·  " .. Catalog.Definitions[snapshot.Inventory[earned].DefinitionId].Name)
+		if not notification then nextNotice() end
+	end
+	preview = nil
+end
+
+acquired.OnClientEvent:Connect(function(snapshot, offer, drawId)
+	if notices[dataState()] then return end
+	accept(snapshot, offer, drawId)
+	if gui.Shade.Visible then render() end
+end)
+
 onAction = function(action: string, id: string?)
 	if busy or notices[dataState()] or (not profile and action ~= "Read") then
 		return
@@ -9275,7 +9338,10 @@ onAction = function(action: string, id: string?)
 	end
 
 	busy = true
-	local ok, snapshot, problem = pcall(function()
+	local draw = action == "Summon"
+	if draw then showAcquisition(profile, view, true, true, "Sorteando…", false) end
+	local ok, snapshot, problem, offer, drawId = pcall(function()
+		if draw then return request:InvokeServer(action, id, view.Token) end
 		return request:InvokeServer(action, id)
 	end)
 	busy = false
@@ -9284,12 +9350,14 @@ onAction = function(action: string, id: string?)
 		notice(state)
 		return
 	end
+	if draw and (not ok or problem) then
+		failed = true
+		result = messages[problem] or "Não foi possível invocar."
+	end
 	if ok and snapshot then
-		profile = snapshot
-		for heroId, hero in snapshot.Inventory do
-			merge(hero, latest[heroId])
-		end
-		preview = nil
+		accept(snapshot, offer, drawId)
+		render()
+	elseif draw then
 		render()
 	elseif action == "Read" then
 		notice("LoadFailed")
@@ -9299,6 +9367,14 @@ onAction = function(action: string, id: string?)
 		panel.Status.Text = messages[problem] or "Ação indisponível. Tente novamente."
 	end
 end
+
+showAcquisition = AcquisitionPanel.new(panel, function()
+	if not busy and view and view.Banner then onAction("Summon", view.Banner.Id) end
+end, function()
+	if busy or not view or not profile then return end
+	active = not active
+	render()
+end)
 
 local function sync()
 	local state = dataState()
@@ -9314,6 +9390,7 @@ end
 list:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 panel.Close.Activated:Connect(function()
 	if panel.Close.Visible then
+		active = false
 		showPanel(false)
 	end
 end)
@@ -9809,6 +9886,198 @@ end)
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00000c50</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBXBBBD0A64D9C34D32AD9A8F61EA5FF67B">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[local Catalog = require(game:GetService("ReplicatedStorage").Heroes:WaitForChild("Catalog"))
+local Panel = {}
+local dark = Color3.fromHex("10192D")
+local tile = Color3.fromHex("1B2944")
+local muted = Color3.fromHex("C8D5EE")
+local gold = Color3.fromHex("FFCD76")
+local mint = Color3.fromHex("6CE3C0")
+local white = Color3.fromHex("F6F9FF")
+
+local function box(parent, class, name, color, radius)
+	local obj = Instance.new(class)
+	obj.Name = name
+	obj.BackgroundColor3 = color
+	obj.BorderSizePixel = 0
+	obj.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, radius)
+	corner.Parent = obj
+	return obj
+end
+
+local function label(parent, name, value, size, color, x, y, w, h)
+	local t = Instance.new("TextLabel")
+	t.Name = name
+	t.BackgroundTransparency = 1
+	t.Text = value
+	t.Font = Enum.Font.GothamBold
+	t.TextColor3 = color
+	t.TextSize = size
+	t.TextWrapped = true
+	t.TextXAlignment = Enum.TextXAlignment.Left
+	t.Position = UDim2.fromOffset(x, y)
+	t.Size = UDim2.new(1, w, 0, h)
+	t.Parent = parent
+	return t
+end
+
+local function button(parent, name, color)
+	local b = box(parent, "TextButton", name, color, 10)
+	b.Font = Enum.Font.GothamBold
+	b.TextColor3 = dark
+	b.TextSize = 15
+	b.Active = false
+	b.Visible = false
+	return b
+end
+
+function Panel.new(panel, onDraw, onToggle)
+	local toggle = button(panel, "SwitchView", gold)
+	toggle.Position = UDim2.new(1, -169, 0, 13)
+	toggle.Size = UDim2.fromOffset(105, 42)
+	toggle.Activated:Connect(onToggle)
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Name = "Acquisition"
+	scroll.Size = panel.Cards.Size
+	scroll.Position = panel.Cards.Position
+	scroll.BackgroundTransparency = 1
+	scroll.ScrollBarThickness = 4
+	scroll.BorderSizePixel = 0
+	scroll.Visible = false
+	scroll.Parent = panel
+	local banner = box(scroll, "Frame", "Banner", tile, 15)
+	local title = label(banner, "Title", "", 18, white, 14, 7, -122, 28)
+	local tickets = label(banner, "Tickets", "", 14, gold, 0, 7, -14, 28)
+	tickets.TextXAlignment = Enum.TextXAlignment.Right
+	local pool = Instance.new("Frame")
+	pool.Name = "Pool"
+	pool.Position = UDim2.fromOffset(12, 42)
+	pool.Size = UDim2.new(1, -24, 0, 86)
+	pool.BackgroundTransparency = 1
+	pool.Parent = banner
+	local result = label(banner, "Result", "", 14, mint, 9, 128, -18, 29)
+	result.TextXAlignment = Enum.TextXAlignment.Center
+	local summon = button(banner, "Summon", gold)
+	summon.Position = UDim2.fromOffset(12, 158)
+	summon.Size = UDim2.new(1, -24, 0, 42)
+	summon.Visible = true
+	summon.Activated:Connect(function()
+		if summon.Active then onDraw() end
+	end)
+	local mission = box(scroll, "Frame", "Mission", Color3.fromHex("17323D"), 15)
+	label(mission, "Tag", "MISSÃO DE TESTE", 12, mint, 15, 10, -30, 18)
+	local name = label(mission, "Title", "", 20, white, 15, 30, -30, 26)
+	local goal = label(mission, "Objective", "", 14, muted, 15, 57, -30, 38)
+	local progress = label(mission, "Count", "", 15, white, 0, 9, -15, 20)
+	progress.TextXAlignment = Enum.TextXAlignment.Right
+	local bar = box(mission, "Frame", "Progress", dark, 5)
+	bar.Position = UDim2.fromOffset(15, 100)
+	bar.Size = UDim2.new(1, -30, 0, 8)
+	local fill = box(bar, "Frame", "Fill", mint, 5)
+	local reward = label(mission, "Reward", "", 16, gold, 15, 119, -30, 23)
+	local status = label(mission, "Status", "", 14, mint, 15, 143, -30, 26)
+	local function layout()
+		local width = scroll.AbsoluteSize.X - 6
+		local split = width >= 620
+		local height = if split then math.clamp(scroll.AbsoluteSize.Y, 184, 212) else 212
+		local compact = height < 208
+		local rowHeight = if compact then 34 else 40
+		local step = if compact then 38 else 46
+		pool.Position = UDim2.fromOffset(12, if compact then 34 else 42)
+		for _, card in pool:GetChildren() do
+			local i = card.LayoutOrder - 1
+			card.Position = UDim2.new(i % 2 * 0.5, i % 2 * 4, 0, math.floor(i / 2) * step)
+			card.Size = UDim2.new(0.5, -4, 0, rowHeight)
+			for _, text in card:GetChildren() do
+				if text:IsA("TextLabel") then
+					text.Size = UDim2.new(1, text.Size.X.Offset, 0, rowHeight)
+				end
+			end
+		end
+		result.Position = UDim2.fromOffset(9, if compact then 106 else 128)
+		summon.Position = UDim2.fromOffset(12, height - 51)
+		local sw = math.min(if split then math.floor((width - 10) * 0.565) else width, 445)
+		local mw = if split then math.min(width - sw - 10, 350) else sw
+		local x = math.floor((width - sw - (if split then mw + 10 else 0)) / 2) + 3
+		banner.Position = UDim2.fromOffset(x, 0)
+		banner.Size = UDim2.fromOffset(sw, height)
+		mission.Position = UDim2.fromOffset(if split then x + sw + 10 else x, if split then 0 else 222)
+		mission.Size = UDim2.fromOffset(mw, if split then height else 178)
+		scroll.CanvasSize = UDim2.fromOffset(0, if split then height else 400)
+		title.TextSize = if sw < 336 then 15 else 18
+		if toggle.Visible then
+			panel.Title.TextSize = if panel.AbsoluteSize.X < 400 then 19 else 23
+		end
+	end
+	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	local function drawRows(data)
+		pool:ClearAllChildren()
+		if not data then return end
+		for i, row in data.Rows do
+			local hero = Catalog.Definitions[row.Id]
+			local element = Catalog.Elements[hero.Element]
+			local card = box(pool, "Frame", row.Id, tile:Lerp(element.Color, 0.15), 9)
+			card.LayoutOrder = i
+			label(card, "Icon", element.Icon, 17, white, 7, 0, -7, 40)
+			label(card, "Hero", hero.Name, 14, white, 33, 0, -74, 40)
+			local percent = tostring(100 * row.Weight / data.Total):gsub("%.", ",") .. "%"
+			local chance = label(card, "Odds", percent, 13, element.Color, 0, 0, -9, 40)
+			chance.TextXAlignment = Enum.TextXAlignment.Right
+		end
+	end
+	return function(profile, view, active, busy, message, failed)
+		local enabled = profile and profile.StarterId and view ~= nil
+		toggle.Visible = enabled == true
+		toggle.Active = toggle.Visible and not busy
+		toggle.Text = if active then "Inventário" else "Invocar"
+		scroll.Visible = toggle.Visible and active
+		panel.Title.Size = UDim2.new(1, if toggle.Visible then -190 else -72, 0, 34)
+		if not scroll.Visible then
+			if toggle.Visible then layout() end
+			return
+		end
+		local data, quest = view.Banner, view.Quest
+		title.Text = if data then data.Name else "Indisponível"
+		tickets.Text = string.format("%d ticket%s", profile.Tickets, if profile.Tickets == 1 then "" else "s")
+		drawRows(data)
+		local available = data ~= nil and profile.Tickets >= data.Cost
+		summon.Active = available and not busy
+		summon.AutoButtonColor = summon.Active
+		summon.BackgroundColor3 = if summon.Active then gold else muted
+		summon.Text = if busy then "Aguarde…" elseif not data then "Indisponível"
+			else string.format("Invocar  ·  %d ticket%s", data.Cost, if data.Cost == 1 then "" else "s")
+		result.TextColor3 = if failed then Color3.fromHex("FFAD98") else mint
+		result.Text = message or (if available then "Uma invocação por vez" else "Tickets insuficientes")
+		local count = #profile.RaiderKills
+		name.Text = quest.Name
+		goal.Text = string.format("Derrote %d Saqueadores com participação válida.", quest.Goal)
+		progress.Text = string.format("%d / %d", count, quest.Goal)
+		fill.Size = UDim2.fromScale(count / quest.Goal, 1)
+		fill.Visible = count > 0
+		reward.Text = "Herói exclusivo  ·  " .. Catalog.Definitions[quest.Reward].Name
+		status.Text = if profile.QuestRewardId then "Concluída  ·  Herói recebido" else "Em andamento"
+		layout()
+	end
+end
+
+return Panel]]></ProtectedString>
+					<string name="ScriptGuid">{A034D7F3-08EC-420F-83DE-9930731AC9EA}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">AcquisitionPanel</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b0000434f</UniqueId>
 				</Properties>
 			</Item>
 		</Item>
@@ -11452,7 +11721,13 @@ export type Stats = {
 	AttackSpeed: number, MoveSpeed: number, Range: number,
 }
 
+export type Acquisition = {
+	Sources: {[string]: boolean}, Banners: {[string]: boolean},
+	Copies: boolean, Exclusive: string?, RequiredReward: string?,
+}
+
 export type Definition = {
+	Acquisition: Acquisition,
 	Id: string,
 	Name: string,
 	Element: string,
@@ -11468,12 +11743,16 @@ export type Hero = {
 	DefinitionId: string,
 	Level: number,
 	XP: number,
+	Origin: string?,
 }
 
 export type Profile = {
 	SchemaVersion: number,
 	UserId: number,
 	StarterId: string?,
+	Tickets: number,
+	RaiderKills: {string},
+	QuestRewardId: string?,
 	Inventory: {[string]: Hero},
 	Team: {string},
 }
@@ -11500,28 +11779,54 @@ local function register(definition: Definition)
 	definitions[definition.Id] = definition
 end
 
+local function elemental(): Acquisition
+	return {
+		Sources = {Starter = true, Summon = true},
+		Banners = {dev_elements_v1 = true},
+		Copies = true,
+	}
+end
+
 register({
+	Acquisition = elemental(),
 	Id = "hero_001", Name = "Kael", VisualId = "Kael", Element = "Fire", Class = "Attacker",
 	Description = "Concentra as chamas em golpes de alto impacto.",
 	BaseStats = {Health = 100, Attack = 18, Defense = 6, AttackSpeed = 1, MoveSpeed = 14, Range = 5},
 })
 register({
+	Acquisition = elemental(),
 	Id = "hero_002", Name = "Néria", VisualId = "Neria", Element = "Water", Class = "Support",
 	Description = "Guia as marés para apoiar seus aliados à distância.",
 	BaseStats = {Health = 95, Attack = 10, Defense = 8, AttackSpeed = 1, MoveSpeed = 14, Range = 12},
 })
 register({
+	Acquisition = elemental(),
 	Id = "hero_003", Name = "Toren", VisualId = "Toren", Element = "Earth", Class = "Defender",
 	Description = "Resiste aos impactos e protege a linha de frente.",
 	BaseStats = {Health = 150, Attack = 9, Defense = 16, AttackSpeed = 0.8, MoveSpeed = 11, Range = 4},
 })
 register({
+	Acquisition = elemental(),
 	Id = "hero_004", Name = "Zira", VisualId = "Zira", Element = "Lightning", Class = "Speedster",
 	Description = "Move-se como um raio e desfere golpes rápidos.",
 	BaseStats = {Health = 85, Attack = 12, Defense = 5, AttackSpeed = 1.6, MoveSpeed = 20, Range = 5},
 })
 
+-- O namespace __dev__ é reservado a protótipos locais. Não ocupa IDs oficiais.
+local questHero = "__dev__:raider_echo:v1"
+if game:GetService("RunService"):IsStudio() then
+	register({
+		Id = questHero, Name = "Eco de Toren", VisualId = "Toren", Element = "Earth", Class = "Defender",
+		Description = "Protótipo da missão de teste da arena.",
+		BaseStats = table.clone(definitions.hero_003.BaseStats),
+		Acquisition = {
+			Sources = {HeroQuest = true}, Banners = {}, Copies = false, Exclusive = "HeroQuest",
+		},
+	})
+end
+
 return {
+	TestQuestHeroId = questHero,
 	Elements = elements,
 	Classes = classes,
 	Definitions = definitions,
@@ -11623,6 +11928,19 @@ return Stats]]></ProtectedString>
 					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00003158</UniqueId>
 				</Properties>
 			</Item>
+			<Item class="RemoteEvent" referent="RBX75FA3FC64E0746E6A00BDE37DCB59DF3">
+				<Properties>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">AcquisitionChanged</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00004346</UniqueId>
+				</Properties>
+			</Item>
 		</Item>
 	</Item>
 	<Item class="ServerScriptService" referent="RBX6583AACE07B24B41B573FEF6EA2DD13A">
@@ -11662,12 +11980,12 @@ return Stats]]></ProtectedString>
 				<Properties>
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
-local HttpService = game:GetService("HttpService")
+local Config = require(script.Parent.Acquisition.AcquisitionConfig)
+local Acquisition = require(script.Parent.Acquisition.HeroAcquisitionService)
 local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
 local Schema = require(script.Parent.Persistence.ProfileSchema)
 type Profile = Catalog.Profile
 
-local Progression = require(game:GetService("ReplicatedStorage").Heroes.ProgressionConfig)
 local Profiles = {}
 
 function Profiles.new(userId: number): Profile
@@ -11675,6 +11993,7 @@ function Profiles.new(userId: number): Profile
 		SchemaVersion = Schema.Version,
 		UserId = userId,
 		StarterId = nil,
+		Tickets = Config.InitialTickets, RaiderKills = {}, QuestRewardId = nil,
 		Inventory = {},
 		Team = {},
 	}
@@ -11683,21 +12002,7 @@ end
 -- Nenhuma operação abaixo cede a execução entre validação e alteração.
 function Profiles.apply(profile: Profile, action: string, id: string): string?
 	if action == "Choose" then
-		if profile.StarterId then
-			return "AlreadyChosen"
-		end
-		if not table.find(Catalog.Starters, id) or not Catalog.Definitions[id] then
-			return "InvalidStarter"
-		end
-		local instanceId = HttpService:GenerateGUID(false)
-		profile.Inventory[instanceId] = {
-			Id = instanceId,
-			DefinitionId = id,
-			Level = Progression.StartLevel,
-			XP = Progression.StartXP,
-		}
-		profile.StarterId = id
-		return nil
+		return Acquisition.starter(profile, id)
 	end
 
 	if action ~= "Equip" and action ~= "Unequip" then
@@ -11749,6 +12054,8 @@ local Store = require(persistence.ProfileStore)
 local Entities = require(script.Parent.World.HeroEntityService)
 local request = ReplicatedStorage.Heroes.Request
 local progression = ReplicatedStorage.Heroes.ProgressChanged
+local acquisitionChanged = ReplicatedStorage.Heroes.AcquisitionChanged
+local Summon = require(script.Parent.Acquisition.SummonService)
 
 local WINDOW_SECONDS = 1
 local MAX_REQUESTS = 8
@@ -11784,10 +12091,19 @@ local function open(player: Player)
 			Entities.sync(player, nil)
 		end
 	end)
+	local function connected(): boolean
+		local session = sessions[player]
+		return not stopping and player.Parent == Players and session ~= nil and session.data == data
+	end
+	data.onAcquired = function(profile, drawId)
+		if connected() then
+			acquisitionChanged:FireClient(player, profile, Summon.view(profile, data.drawToken, data.revision), drawId)
+		end
+	end
 	Entities.attach(player, function()
 		return Store.read(data)
 	end, function(id: string, amount: number): boolean
-		if stopping or player.Parent ~= Players or not sessions[player] or sessions[player].data ~= data then
+		if not connected() then
 			return false
 		end
 		local profile = Store.read(data)
@@ -11801,6 +12117,10 @@ local function open(player: Player)
 		end
 		progression:FireClient(player, id, hero.Level, hero.XP, amount, before)
 		return true
+	end, function(kind: string, cycle: string)
+		if connected() then
+			Store.victory(data, kind, cycle)
+		end
 	end)
 	sessions[player] = {data = data, windowStart = os.clock(), count = 0}
 	task.spawn(function()
@@ -11838,11 +12158,28 @@ request.OnServerInvoke = function(player: Player, action: unknown, id: unknown, 
 	if not profile then
 		return nil, session.data.status
 	end
+	local data = session.data
+	local function snapshot(problem: string?, drawId: string?)
+		local current = Store.read(data)
+		if not current or data.awaiting then
+			return nil, problem or "Pending"
+		end
+		return current, problem, Summon.view(current, data.drawToken, data.revision), drawId
+	end
+	if action == "Summon" then
+		local token = ...
+		if select("#", ...) ~= 1 or type(token) ~= "string" or #token ~= 36
+			or type(id) ~= "string" or #id == 0 or #id > MAX_ID_LENGTH then
+			return nil, "BadRequest"
+		end
+		local drawId, problem = Store.summon(data, id, token)
+		return snapshot(problem, drawId)
+	end
 	if type(action) ~= "string" or select("#", ...) > 0 then
 		return nil, "BadRequest"
 	end
 	if action == "Read" and id == nil then
-		return profile, nil
+		return snapshot(nil, nil)
 	end
 	if action == "Cancel" and id == nil then
 		return true, Entities.command(player, action)
@@ -11859,7 +12196,7 @@ request.OnServerInvoke = function(player: Player, action: unknown, id: unknown, 
 	if not problem and (action == "Equip" or action == "Unequip") then
 		Entities.sync(player, updated)
 	end
-	return updated, problem
+	return snapshot(problem, nil)
 end
 
 Players.PlayerAdded:Connect(open)
@@ -11962,7 +12299,8 @@ return table.freeze({
 local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
 local Experience = require(script.Parent.Parent.Progression.ExperienceService)
 type Profile = Catalog.Profile
-local Schema = {Version = 2}
+local Config = require(script.Parent.Parent.Acquisition.AcquisitionConfig)
+local Schema = {Version = 3}
 
 local function integer(value: any, minimum: number): boolean
 	return type(value) == "number" and value >= minimum and value <= 9007199254740991 and value % 1 == 0
@@ -11983,16 +12321,46 @@ local function knownFields(data: any, allowed: {[string]: boolean}): boolean
 	return true
 end
 
-local profileFields = {SchemaVersion = true, UserId = true, StarterId = true, Inventory = true, Team = true}
-local heroFields = {Id = true, DefinitionId = true, Level = true, XP = true}
+local previousFields = {SchemaVersion = true, UserId = true, StarterId = true, Inventory = true, Team = true}
+local previousHero = {Id = true, DefinitionId = true, Level = true, XP = true}
 
--- A versão 1 é o perfil completo da Etapa 01. A versão 2 usa o mesmo conteúdo
--- dentro de um registro com controle de sessão. A migração só ocorre após validação.
+local profileFields = table.clone(previousFields)
+profileFields.Tickets = true
+profileFields.RaiderKills = true
+profileFields.QuestRewardId = true
+local heroFields = table.clone(previousHero)
+heroFields.Origin = true
+
+-- Versões 1/2 não identificavam a origem individual. A migração não tenta adivinhá-la.
 function Schema.copy(data: any, userId: number): Profile?
-	if type(data) ~= "table" or not knownFields(data, profileFields) or data.UserId ~= userId then
+	if type(data) ~= "table" or data.UserId ~= userId then
 		return nil
 	end
-	if data.SchemaVersion ~= 1 and data.SchemaVersion ~= Schema.Version then
+	local legacy = data.SchemaVersion == 1 or data.SchemaVersion == 2
+	if (not legacy and data.SchemaVersion ~= Schema.Version)
+		or not knownFields(data, if legacy then previousFields else profileFields) then
+		return nil
+	end
+	local tickets = if legacy then Config.InitialTickets else data.Tickets
+	local kills = if legacy then {} else data.RaiderKills
+	if not integer(tickets, 0) or type(kills) ~= "table" then
+		return nil
+	end
+	local recorded = {}
+	local killCount = 0
+	for index, cycle in kills do
+		if not integer(index, 1) or index > Config.Quest.Goal or not Schema.guid(cycle) or recorded[cycle] then
+			return nil
+		end
+		recorded[cycle] = true
+		killCount += 1
+	end
+	for i = 1, killCount do
+		if not kills[i] then return nil end
+	end
+	local claim = data.QuestRewardId
+	if (claim ~= nil and not Schema.guid(claim)) or ((claim ~= nil) ~= (killCount == Config.Quest.Goal))
+		or (killCount > 0 and (not data.StarterId or not Config.Development)) then
 		return nil
 	end
 	if type(data.Inventory) ~= "table" or type(data.Team) ~= "table" then
@@ -12005,8 +12373,9 @@ function Schema.copy(data: any, userId: number): Profile?
 
 	local inventory: {[string]: Catalog.Hero} = {}
 	local hasStarter = false
+	local starterOrigin = false
 	for id, hero in data.Inventory do
-		if not Schema.guid(id) or type(hero) ~= "table" or not knownFields(hero, heroFields) then
+		if not Schema.guid(id) or type(hero) ~= "table" or not knownFields(hero, if legacy then previousHero else heroFields) then
 			return nil
 		end
 		if hero.Id ~= id or type(hero.DefinitionId) ~= "string" or not Catalog.Definitions[hero.DefinitionId] then
@@ -12015,11 +12384,30 @@ function Schema.copy(data: any, userId: number): Profile?
 		if not Experience.valid(hero.Level, hero.XP) then
 			return nil
 		end
+		local origin = if legacy then "Legacy" else hero.Origin
+		if type(origin) ~= "string" or (origin ~= "Legacy" and not Config.Sources[origin]) then
+			return nil
+		end
+		if origin == "Legacy" and hero.DefinitionId == starter then
+			starterOrigin = true
+		end
+		if origin == "Starter" then
+			if starterOrigin or hero.DefinitionId ~= starter then return nil end
+			starterOrigin = true
+		end
+		if hero.DefinitionId == Config.Quest.Reward then
+			if id ~= claim or origin ~= "HeroQuest" then return nil end
+		elseif id == claim or origin == "HeroQuest" then
+			return nil
+		end
 		inventory[id] = table.clone(hero)
+		inventory[id].Origin = origin
 		if hero.DefinitionId == starter then
 			hasStarter = true
 		end
 	end
+	if claim and not inventory[claim] then return nil end
+	if starter and not starterOrigin then return nil end
 	if (starter == nil and next(inventory) ~= nil) or (starter ~= nil and not hasStarter) then
 		return nil
 	end
@@ -12044,6 +12432,7 @@ function Schema.copy(data: any, userId: number): Profile?
 		SchemaVersion = Schema.Version,
 		UserId = userId,
 		StarterId = starter,
+		Tickets = tickets, RaiderKills = table.clone(kills), QuestRewardId = claim,
 		Inventory = inventory,
 		Team = team,
 	}
@@ -12196,6 +12585,8 @@ type Profile = typeof(Profiles.new(0))
 type Record = Schema.Record
 type Adapter = {update: (string, number, (any) -> any) -> any}
 
+local Acquisition = require(script.Parent.Parent.Acquisition.HeroAcquisitionService)
+local Summon = require(script.Parent.Parent.Acquisition.SummonService)
 local Store = {}
 export type Session = {
 	userId: number, key: string, token: string, expiresAt: number,
@@ -12203,6 +12594,7 @@ export type Session = {
 	profile: Profile?, status: string,
 	revision: number, savedRevision: number, nextSave: number, urgent: boolean,
 	busy: boolean, closing: boolean, closed: boolean,
+	drawToken: string, awaiting: number?, drawId: string?, onAcquired: ((Profile, string?) -> ())?,
 }
 
 function Store.new(adapter: Adapter, userId: number, publish: (string) -> ()): Session
@@ -12212,6 +12604,7 @@ function Store.new(adapter: Adapter, userId: number, publish: (string) -> ()): S
 		adapter = adapter, publish = publish, profile = nil, status = "Loading",
 		revision = 0, savedRevision = 0, nextSave = 0, urgent = false,
 		busy = false, closing = false, closed = false,
+		drawToken = HttpService:GenerateGUID(false), awaiting = nil, drawId = nil, onAcquired = nil,
 	}
 end
 
@@ -12269,9 +12662,19 @@ local function commit(session: Session, snapshot: Profile?, release: boolean): (
 				rejection = "InvalidData"
 				return nil
 			end
+			if snapshot.Tickets > previous.Tickets or (previous.QuestRewardId and previous.QuestRewardId ~= snapshot.QuestRewardId) then
+				rejection = "InvalidData"
+				return nil
+			end
+			for i, cycle in previous.RaiderKills do
+				if snapshot.RaiderKills[i] ~= cycle then
+					rejection = "InvalidData"
+					return nil
+				end
+			end
 			for id, hero in previous.Inventory do
 				local current = snapshot.Inventory[id]
-				if not current or current.DefinitionId ~= hero.DefinitionId then
+				if not current or current.DefinitionId ~= hero.DefinitionId or current.Origin ~= hero.Origin then
 					rejection = "InvalidData"
 					return nil
 				end
@@ -12387,6 +12790,68 @@ function Store.save(session: Session): boolean
 	session.savedRevision = revision
 	session.nextSave = os.clock() + Config.AutoSaveSeconds
 	status(session, "Ready")
+	if session.awaiting and revision >= session.awaiting then
+		local drawId = session.drawId
+		session.awaiting, session.drawId = nil, nil
+		local notify = session.onAcquired
+		local profile = Store.read(session)
+		if profile and notify then
+			notify(profile, drawId)
+		end
+	end
+	return true
+end
+
+-- A chave de uso único pertence à sessão. É substituída antes do primeiro yield.
+-- Uma falha transitória mantém a mesma mutação pendente, sem repetir o sorteio.
+function Store.summon(session: Session, bannerId: string, token: string): (string?, string?)
+	local profile = Store.read(session)
+	if not profile or profile.UserId ~= session.userId then
+		return nil, "Unavailable"
+	end
+	if token ~= session.drawToken then
+		return nil, "StaleDraw"
+	end
+	if session.busy or session.awaiting or session.status ~= "Ready" then
+		return nil, "Busy"
+	end
+	local id, problem = Summon.draw(profile, bannerId)
+	if not id then
+		return nil, problem
+	end
+	session.drawToken = HttpService:GenerateGUID(false)
+	session.revision += 1
+	session.awaiting = session.revision
+	session.drawId = id
+	local saved = Store.save(session)
+	if not Store.read(session) then
+		return nil, "Unavailable"
+	end
+	if not saved or session.awaiting then
+		return nil, "Pending"
+	end
+	return id, nil
+end
+
+local function urgent(session: Session)
+	session.urgent = true
+	task.defer(function()
+		if session.urgent and not session.closing then
+			Store.save(session)
+		end
+	end)
+end
+
+-- Não suspender a simulação de combate enquanto o armazenamento responde.
+function Store.victory(session: Session, kind: string, cycle: string): boolean
+	local profile = Store.read(session)
+	if not profile or profile.UserId ~= session.userId or not Schema.guid(cycle)
+		or not Acquisition.victory(profile, kind, cycle) then
+		return false
+	end
+	session.revision += 1
+	session.awaiting = session.revision
+	urgent(session)
 	return true
 end
 
@@ -12395,16 +12860,14 @@ function Store.apply(session: Session, action: string, id: string): string?
 	if not profile then
 		return "Unavailable"
 	end
+	if session.awaiting then
+		return "Pending"
+	end
 	local problem = Profiles.apply(profile, action, id)
 	if not problem then
 		session.revision += 1
 		if action == "Choose" then
-			session.urgent = true
-			task.defer(function()
-				if session.urgent and not session.closing then
-					Store.save(session)
-				end
-			end)
+			urgent(session)
 		end
 	end
 	return problem
@@ -13021,7 +13484,7 @@ folder.Parent = workspace
 type Owner = {
 	player: Player, profile: Catalog.Profile?, character: Model?,
 	units: {[string]: Movement.Unit}, retryAt: number?,
-	stats: {[string]: Catalog.Stats}, grantXP: (string, number) -> boolean,
+	stats: {[string]: Catalog.Stats}, grantXP: (string, number) -> boolean, victory: (string, string) -> (),
 	vitals: {[string]: any}, target: any, nextSelection: number, readProfile: () -> Catalog.Profile?,
 	playerEvents: {RBXScriptConnection}, characterEvents: {RBXScriptConnection},
 }
@@ -13138,14 +13601,14 @@ local function attachCharacter(owner: Owner, character: Model)
 	reconcile(owner)
 end
 
-function Entities.attach(player: Player, readProfile: () -> Catalog.Profile?, grantXP: (string, number) -> boolean)
+function Entities.attach(player: Player, readProfile: () -> Catalog.Profile?, grantXP: (string, number) -> boolean, victory: (string, string) -> ())
 	if owners[player] then
 		return
 	end
 	local owner: Owner = {
 		player = player, profile = nil, character = nil, retryAt = nil,
 		playerEvents = {}, characterEvents = {}, units = {},
-		stats = {}, grantXP = grantXP, vitals = {}, target = nil, nextSelection = 0, readProfile = readProfile,
+		stats = {}, grantXP = grantXP, victory = victory, vitals = {}, target = nil, nextSelection = 0, readProfile = readProfile,
 	}
 	owners[player] = owner
 	table.insert(owner.playerEvents, player.CharacterAdded:Connect(function(character)
@@ -14002,11 +14465,13 @@ function Contribution.finish(enemy, onLevelChanged)
 		if not profile or profile ~= owner.profile or profile.UserId ~= owner.player.UserId then
 			continue
 		end
+		local qualified = false
 		for id, entry in byHero do
 			local hero = profile.Inventory[id]
 			if profile ~= entry.profile or not hero or hero.Id ~= id or entry.damage < threshold then
 				continue
 			end
+			qualified = true
 			local reward = enemy.stats.XP
 			if not Config.FullRewardPerHero then
 				reward = math.floor(reward * entry.damage / maximum)
@@ -14015,6 +14480,10 @@ function Contribution.finish(enemy, onLevelChanged)
 			if owner.grantXP(id, reward) and hero.Level ~= oldLevel then
 				onLevelChanged(owner, hero)
 			end
+		end
+		-- Só uma vitória por proprietário, mesmo com vários participantes ou no nível MAX.
+		if qualified and owner.victory then
+			owner.victory(enemy.kind, enemy.id)
 		end
 	end
 end
@@ -14030,6 +14499,322 @@ return Contribution]]></ProtectedString>
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b0000315c</UniqueId>
+					</Properties>
+				</Item>
+			</Item>
+			<Item class="Folder" referent="RBX37B36236E51C420480D955BA7D1F902A">
+				<Properties>
+					<Content name="ExplorerIconContent">
+						<null></null>
+					</Content>
+					<Color3 name="IconTint">
+						<R>0</R>
+						<G>0</G>
+						<B>0</B>
+					</Color3>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Acquisition</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00004345</UniqueId>
+				</Properties>
+				<Item class="ModuleScript" referent="RBX429842FF916A47B3AF76F8FD6BFC5834">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+local studio = game:GetService("RunService"):IsStudio()
+
+-- Apenas Starter está habilitado fora do Studio nesta etapa.
+return table.freeze({
+	Development = studio,
+	InitialTickets = if studio then 10 else 0,
+	Sources = {
+		Starter = {Copies = false},
+		Summon = {Copies = true},
+		StoryQuest = {Copies = false},
+		HeroQuest = {Copies = false},
+		SecretQuest = {Copies = false},
+		BossReward = {Copies = false},
+		DungeonReward = {Copies = false},
+		Achievement = {Copies = false},
+		Event = {Copies = false},
+	},
+	Quest = {
+		Name = "Patrulha da arena",
+		Enemy = "Raider",
+		Goal = 3,
+		Reward = Catalog.TestQuestHeroId,
+	},
+})]]></ProtectedString>
+						<string name="ScriptGuid">{84097AE7-0A04-4E21-B3CA-1A50FBC9EE01}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">AcquisitionConfig</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00004347</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBXD47E7DB169544598B7D833F8F7117DFB">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+-- Configuração exclusiva do servidor. Todos os pesos são inteiros positivos.
+local banner = {
+	Id = "dev_elements_v1",
+	Name = "Chamado elemental",
+	Enabled = game:GetService("RunService"):IsStudio(),
+	Cost = 1,
+	Entries = {
+		{Id = "hero_001", Weight = 100},
+		{Id = "hero_002", Weight = 100},
+		{Id = "hero_003", Weight = 100},
+		{Id = "hero_004", Weight = 100},
+	},
+}
+
+return {Default = banner.Id, Banners = {[banner.Id] = banner}}]]></ProtectedString>
+						<string name="ScriptGuid">{240AF3E9-4F43-4E8A-B078-3ECA04D1D494}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">SummonCatalog</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b00004349</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX5A2320A4AF63436CB49E97444492006B">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+local HttpService = game:GetService("HttpService")
+local shared = game:GetService("ReplicatedStorage").Heroes
+local Catalog = require(shared.Catalog)
+local Progression = require(shared.ProgressionConfig)
+local Config = require(script.Parent.AcquisitionConfig)
+type Profile = Catalog.Profile
+local Acquisition = {}
+
+function Acquisition.allowed(profile: Profile, id: string, source: string, bannerId: string?): string?
+	local origin = Config.Sources[source]
+	local hero = Catalog.Definitions[id]
+	if not origin or not hero then
+		return "InvalidHero"
+	end
+	local rules = hero.Acquisition
+	if not rules.Sources[source] or (rules.Exclusive and rules.Exclusive ~= source) then
+		return "ForbiddenSource"
+	end
+	if source == "Starter" then
+		if profile.StarterId then
+			return "AlreadyChosen"
+		end
+		if not table.find(Catalog.Starters, id) then
+			return "InvalidStarter"
+		end
+	else
+		if not Config.Development or not profile.StarterId then
+			return "Unavailable"
+		end
+		if source == "Summon" and (not bannerId or not rules.Banners[bannerId]) then
+			return "WrongBanner"
+		end
+	end
+	if rules.RequiredReward then
+		local claimed = profile.QuestRewardId and profile.Inventory[profile.QuestRewardId]
+		if not claimed or claimed.DefinitionId ~= rules.RequiredReward then
+			return "Locked"
+		end
+	end
+	if not origin.Copies or not rules.Copies then
+		for _, owned in profile.Inventory do
+			if owned.DefinitionId == id then
+				return "AlreadyOwned"
+			end
+		end
+	end
+	return nil
+end
+
+-- As operações são síncronas. O ProfileStore valida a sessão e marca uma única revisão.
+local function grant(profile: Profile, id: string, source: string, bannerId: string?): (Catalog.Hero?, string?)
+	local problem = Acquisition.allowed(profile, id, source, bannerId)
+	if problem then
+		return nil, problem
+	end
+	local key = HttpService:GenerateGUID(false)
+	if profile.Inventory[key] then
+		return nil, "IdCollision"
+	end
+	local hero = {
+		Id = key, DefinitionId = id, Origin = source,
+		Level = Progression.StartLevel, XP = Progression.StartXP,
+	}
+	profile.Inventory[key] = hero
+	return hero, nil
+end
+
+function Acquisition.starter(profile: Profile, id: string): string?
+	local hero, problem = grant(profile, id, "Starter", nil)
+	if not hero then
+		return problem
+	end
+	profile.StarterId = id
+	return nil
+end
+
+function Acquisition.summon(profile: Profile, id: string, banner: any): (string?, string?)
+	if not banner.Enabled or not Config.Development then
+		return nil, "Unavailable"
+	end
+	local cost = banner.Cost
+	if type(cost) ~= "number" or cost % 1 ~= 0 or cost < 1 or profile.Tickets < cost then
+		return nil, "NoTickets"
+	end
+	local hero, problem = grant(profile, id, "Summon", banner.Id)
+	if not hero then
+		return nil, problem
+	end
+	profile.Tickets -= cost
+	return hero.Id, nil
+end
+
+-- Cada GUID identifica uma vida de inimigo. A lista é limitada ao objetivo.
+function Acquisition.victory(profile: Profile, kind: string, enemyId: string): boolean
+	local quest = Config.Quest
+	local kills = profile.RaiderKills
+	if not Config.Development or not profile.StarterId or kind ~= quest.Enemy or profile.QuestRewardId
+		or #kills >= quest.Goal or table.find(kills, enemyId) then
+		return false
+	end
+	if #kills + 1 == quest.Goal then
+		local hero = grant(profile, quest.Reward, "HeroQuest", nil)
+		if not hero then
+			return false
+		end
+		profile.QuestRewardId = hero.Id
+	end
+	table.insert(kills, enemyId)
+	return true
+end
+
+return Acquisition]]></ProtectedString>
+						<string name="ScriptGuid">{889AC653-E5BC-4FCD-8907-74219E8B9E22}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">HeroAcquisitionService</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b0000434b</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX1D3E227FFCEE4F87B92864A8A2A26459">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+local Config = require(script.Parent.AcquisitionConfig)
+local Acquisition = require(script.Parent.HeroAcquisitionService)
+local Summons = require(script.Parent.SummonCatalog)
+local random = Random.new()
+local Summon = {}
+
+local function positive(n: any): boolean
+	return type(n) == "number" and n >= 1 and n <= 2147483647 and n % 1 == 0
+end
+
+-- A mesma distribuição validada alimenta a apresentação e o sorteio.
+function Summon.distribution(profile: Catalog.Profile, banner: any)
+	if not Config.Development or type(banner) ~= "table" or banner.Enabled ~= true
+		or type(banner.Id) ~= "string" or not positive(banner.Cost) or type(banner.Entries) ~= "table" then
+		return nil
+	end
+	local total, count = 0, 0
+	local seen = {}
+	local rows = {}
+	for index, row in banner.Entries do
+		if not positive(index) or type(row) ~= "table" or type(row.Id) ~= "string"
+			or not positive(row.Weight) or seen[row.Id] or not Catalog.Definitions[row.Id] then
+			return nil
+		end
+		seen[row.Id] = true
+		count += 1
+		local problem = Acquisition.allowed(profile, row.Id, "Summon", banner.Id)
+		if not problem then
+			total += row.Weight
+			table.insert(rows, {Id = row.Id, Weight = row.Weight, Limit = total})
+		elseif problem ~= "AlreadyOwned" and problem ~= "Locked" then
+			return nil
+		end
+	end
+	for index = 1, count do
+		if not banner.Entries[index] then return nil end
+	end
+	if count ~= #banner.Entries or not positive(total) then
+		return nil
+	end
+	return {Id = banner.Id, Name = banner.Name, Cost = banner.Cost, Rows = rows, Total = total}
+end
+
+function Summon.pick(distribution, rng: Random): string
+	local roll = rng:NextInteger(1, distribution.Total)
+	for _, row in distribution.Rows do
+		if roll <= row.Limit then
+			return row.Id
+		end
+	end
+	error("Distribuição de pesos inválida")
+end
+
+function Summon.draw(profile: Catalog.Profile, bannerId: string): (string?, string?)
+	local banner = Summons.Banners[bannerId]
+	local pool = Summon.distribution(profile, banner)
+	if not pool or pool.Id ~= bannerId then
+		return nil, "InvalidBanner"
+	end
+	if profile.Tickets < pool.Cost then
+		return nil, "NoTickets"
+	end
+	return Acquisition.summon(profile, Summon.pick(pool, random), banner)
+end
+
+function Summon.view(profile: Catalog.Profile, token: string, revision: number)
+	if not Config.Development or not profile.StarterId then
+		return nil
+	end
+	local quest = Config.Quest
+	return {
+		Token = token, Revision = revision,
+		Banner = Summon.distribution(profile, Summons.Banners[Summons.Default]),
+		Quest = {Name = quest.Name, Goal = quest.Goal, Reward = quest.Reward},
+	}
+end
+
+return Summon]]></ProtectedString>
+						<string name="ScriptGuid">{FAA3F6AB-1B89-4CF2-ACEF-F439710546BF}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">SummonService</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3a686f23796d56d40b40f38b0000434d</UniqueId>
 					</Properties>
 				</Item>
 			</Item>
