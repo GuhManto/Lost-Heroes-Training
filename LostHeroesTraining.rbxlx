@@ -132,27 +132,27 @@
 		<Item class="Camera" referent="RBXEBDBD863C2544BBF8FFBE2B75962CC26">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>-19.6960945</X>
-					<Y>14.0916243</Y>
-					<Z>-19.3038864</Z>
-					<R00>-0.706150889</R00>
-					<R01>0.31296578</R01>
-					<R02>-0.635140419</R02>
-					<R10>1.4901163e-08</R10>
-					<R11>0.897013187</R11>
-					<R12>0.442003727</R12>
-					<R20>0.708061397</R20>
-					<R21>0.312121332</R21>
-					<R22>-0.633426666</R22>
+					<X>-18.1448383</X>
+					<Y>13.6619511</Y>
+					<Z>-19.9861603</Z>
+					<R00>-0.706153572</R00>
+					<R01>0.312962681</R01>
+					<R02>-0.635138988</R02>
+					<R10>-0</R10>
+					<R11>0.897014558</R11>
+					<R12>0.442001015</R12>
+					<R20>0.708058715</R20>
+					<R21>0.312120587</R21>
+					<R22>-0.633430004</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>-18.4258137</X>
-					<Y>13.2076168</Y>
-					<Z>-18.0370331</Z>
+					<X>-16.8745594</X>
+					<Y>12.7779484</Y>
+					<Z>-18.7192993</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -1344,6 +1344,388 @@ zNLfaoZA///+//PAj5CH]]></BinaryString>
 				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000003fc</UniqueId>
 			</Properties>
+			<Item class="ModuleScript" referent="RBX40F4C295CEED4562B6D9C63A87FC5B32">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+local Cards = {}
+local GAP = 10
+local PAD = 14
+local INK = Color3.fromHex("10192d")
+local WHITE = Color3.fromHex("f7f9ff")
+local MUTED = Color3.fromHex("c6d2e7")
+local SECONDARY = Color3.fromHex("384966")
+
+local function round(object: GuiObject, radius: number)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, radius)
+	corner.Parent = object
+end
+
+local function label(parent: Frame, name: string, value: string, x: number, y: number, height: number, size: number, color: Color3)
+	local text = Instance.new("TextLabel")
+	text.Name = name
+	text.Size = UDim2.new(1, -x - PAD, 0, height)
+	text.Position = UDim2.fromOffset(x, y)
+	text.BackgroundTransparency = 1
+	text.Font = Enum.Font.GothamBold
+	text.TextColor3 = color
+	text.TextSize = size
+	text.Text = value
+	text.TextXAlignment = Enum.TextXAlignment.Left
+	text.TextWrapped = true
+	text.Parent = parent
+	return text
+end
+
+local function button(parent: Frame, name: string, value: string, color: Color3)
+	local control = Instance.new("TextButton")
+	control.Name = name
+	control.Text = value
+	control.TextColor3 = if color == SECONDARY then WHITE else INK
+	control.Font = Enum.Font.GothamBold
+	control.TextSize = 16
+	control.BackgroundColor3 = color
+	control.Size = UDim2.new(1, -2 * PAD, 0, 44)
+	control.Position = UDim2.new(0, PAD, 1, -44 - PAD)
+	round(control, 10)
+	control.Parent = parent
+	return control
+end
+
+local function stats(card: Frame, base: Catalog.Stats)
+	local values = {
+		{"Vida", base.Health}, {"Ataque", base.Attack}, {"Defesa", base.Defense},
+		{"Vel. ataque", base.AttackSpeed}, {"Vel. mov.", base.MoveSpeed}, {"Alcance", base.Range},
+	}
+	for i, pair in values do
+		local column = (i - 1) % 3
+		local y = 102 + math.floor((i - 1) / 3) * 46
+		local caption = label(card, "Stat", tostring(pair[1]), PAD, y, 18, 12, MUTED)
+		local number = label(card, "Value", tostring(pair[2]), PAD, y + 17, 23, 18, WHITE)
+		for _, item in {caption, number} do
+			item.Size = UDim2.new(1/3, -PAD, 0, item.Size.Y.Offset)
+			item.Position = UDim2.new(column / 3, PAD, 0, item.Position.Y.Offset)
+		end
+	end
+end
+
+function Cards.create(list: ScrollingFrame, definition: Catalog.Definition, hero: Catalog.Hero?, equipped: boolean, confirming: boolean, onAction: (string, string) -> ())
+	local element = Catalog.Elements[definition.Element]
+	local color = element.Color
+	local card = Instance.new("Frame")
+	card.Name = if hero then hero.Id else definition.Id
+	card.BackgroundColor3 = Color3.fromHex("1b2841"):Lerp(color, 0.07)
+	round(card, 14)
+	local badge = label(card, "ElementIcon", element.Icon, PAD, PAD, 52, 29, WHITE)
+	badge.Size = UDim2.fromOffset(52, 52)
+	badge.BackgroundColor3 = color
+	badge.BackgroundTransparency = 0.84
+	badge.TextXAlignment = Enum.TextXAlignment.Center
+	round(badge, 14)
+	label(card, "HeroName", definition.Name, 78, 11, 30, 22, WHITE)
+	local role = element.Name .. "  ·  " .. Catalog.Classes[definition.Class]
+	label(card, "Role", role, 78, 39, 28, 14, color)
+
+	local id = if hero then hero.Id else definition.Id
+	local action = if confirming then "Choose" else "Preview"
+	local caption = if confirming then "Confirmar" else "Selecionar"
+	if hero then
+		action = if equipped then "Unequip" else "Equip"
+		caption = if equipped then "Desequipar" else "Equipar"
+		local state = if equipped then "Equipado" else "Desequipado"
+		label(card, "Progress", string.format("Nível %d   ·   %d XP   ·   %s", hero.Level, hero.XP, state), PAD, 70, 26, 14, color)
+		stats(card, definition.BaseStats)
+	else
+		local description = label(card, "Description", definition.Description, PAD, 70, 54, 15, MUTED)
+		description.Font = Enum.Font.Gotham
+	end
+	local selectButton = button(card, "Action", caption, color)
+	if confirming then
+		local back = button(card, "Back", "Voltar", SECONDARY)
+		back.Size = UDim2.new(0.5, -PAD - 4, 0, 44)
+		selectButton.Size = back.Size
+		selectButton.Position = UDim2.new(0.5, 4, 1, -44 - PAD)
+		back.Activated:Connect(function()
+			onAction("Back", id)
+		end)
+	end
+	selectButton.Activated:Connect(function()
+		onAction(action, id)
+	end)
+	card.Parent = list
+	return card
+end
+
+function Cards.layout(list: ScrollingFrame, cards: {Frame}, inventory: boolean)
+	local width = list.AbsoluteSize.X - 6
+	local columns = if width >= 568 and #cards > 1 then 2 else 1
+	local compact = columns == 2 and list.AbsoluteSize.Y < 398
+	local height = if inventory then 260 elseif compact then 129 else 194
+	local cardWidth = math.min(430, math.floor((width - GAP * (columns - 1)) / columns))
+	local left = math.floor((width - columns * cardWidth - (columns - 1) * GAP) / 2) + 3
+	for index, card in cards do
+		local description = card:FindFirstChild("Description") :: TextLabel?
+		if description then
+			local icon = card:FindFirstChild("ElementIcon") :: TextLabel
+			local name = card:FindFirstChild("HeroName") :: TextLabel
+			local role = card:FindFirstChild("Role") :: TextLabel
+			local action = card:FindFirstChild("Action") :: TextButton
+			local side = if compact then 36 else 52
+			icon.Size = UDim2.fromOffset(side, side)
+			icon.Position = UDim2.fromOffset(PAD, if compact then 6 else PAD)
+			icon.TextSize = if compact then 22 else 29
+			name.Position = UDim2.fromOffset(78, if compact then 0 else 11)
+			name.TextSize = if compact then 18 else 22
+			role.Position = UDim2.fromOffset(78, if compact then 19 else 39)
+			role.TextSize = if compact then 13 else 14
+			description.Position = UDim2.fromOffset(PAD, if compact then 44 else 70)
+			description.Size = UDim2.new(1, -2 * PAD, 0, if compact then 32 else 54)
+			description.TextSize = if compact then 13 else 15
+			action.Position = UDim2.new(action.Position.X.Scale, action.Position.X.Offset, 1, if compact then -51 else -44 - PAD)
+		end
+		local row = math.floor((index - 1) / columns)
+		local column = (index - 1) % columns
+		card.Size = UDim2.fromOffset(cardWidth, height)
+		card.Position = UDim2.fromOffset(left + column * (cardWidth + GAP), row * (height + GAP))
+	end
+	list.CanvasSize = UDim2.fromOffset(0, math.max(0, math.ceil(#cards / columns) * (height + GAP) - GAP))
+end
+
+return Cards
+]]></ProtectedString>
+					<string name="ScriptGuid">{C817F78E-959F-46AA-AE62-3D2D56A766B6}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">HeroCards</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008ab</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="LocalScript" referent="RBX5DA8797E65C14A95931C508B865985F1">
+				<Properties>
+					<ProtectedString name="Source"><![CDATA[local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+local GuiService = game:GetService("GuiService")
+local player = Players.LocalPlayer
+local heroes = game:GetService("ReplicatedStorage"):WaitForChild("Heroes")
+local Catalog = require(heroes:WaitForChild("Catalog"))
+local Cards = require(script.Parent:WaitForChild("HeroCards"))
+local request = heroes:WaitForChild("Request")
+local gui = player:WaitForChild("PlayerGui"):WaitForChild("HeroUI")
+local panel = gui.Shade.Panel
+local list = panel.Cards
+
+local profile: Catalog.Profile? = nil
+local preview: string? = nil
+local busy = false
+local cards: {Frame} = {}
+local messages = {
+	RateLimited = "Muitas ações. Tente novamente em um instante.",
+	AlreadyChosen = "Você já escolheu seu herói inicial.",
+	TeamFull = "Equipe cheia. Desequipe um herói primeiro.",
+}
+
+local notices = {
+	Loading = {"Carregando dados", "Buscando seus heróis e sua equipe…"},
+	LoadFailed = {"Falha ao carregar", "Não foi possível ler seus dados. Saia e entre novamente para tentar de novo."},
+	Unavailable = {"Perfil indisponível", "O acesso ao perfil foi interrompido por segurança. Tente entrar novamente em alguns minutos."},
+}
+
+-- A lista de jogadores e os controles de toque podem flutuar dentro da área segura.
+local previousCore = {}
+local previousTouch = nil
+local function showPanel(visible: boolean)
+	if visible and previousTouch == nil then
+		previousTouch = GuiService.TouchControlsEnabled
+		GuiService.TouchControlsEnabled = false
+		for _, kind in {Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Chat} do
+			previousCore[kind] = StarterGui:GetCoreGuiEnabled(kind)
+			StarterGui:SetCoreGuiEnabled(kind, false)
+		end
+	elseif not visible and previousTouch ~= nil then
+		GuiService.TouchControlsEnabled = previousTouch
+		previousTouch = nil
+		for kind, enabled in previousCore do
+			StarterGui:SetCoreGuiEnabled(kind, enabled)
+		end
+	end
+	gui.Shade.Visible = visible
+	gui.Open.Visible = not visible
+end
+
+local function dataState()
+	return player:GetAttribute("HeroDataState") or "Loading"
+end
+
+local function layout()
+	Cards.layout(list, cards, profile ~= nil and profile.StarterId ~= nil)
+end
+
+local function clear()
+	for _, card in cards do
+		card:Destroy()
+	end
+	table.clear(cards)
+	list.CanvasPosition = Vector2.zero
+end
+
+local function footer()
+	local state = dataState()
+	local simulated = player:GetAttribute("HeroStorageMode") == "Memory"
+	panel.Brand.Text = if simulated then "LOST HEROES  ·  TESTE LOCAL" else "LOST HEROES TRAINING"
+	panel.Status.TextColor3 = Color3.fromHex("c1cce3")
+	gui.Open.Text = "Meus heróis"
+	if state == "SaveFailed" then
+		panel.Status.Text = "Falha ao salvar. Aguarde a nova tentativa antes de sair."
+		panel.Status.TextColor3 = Color3.fromHex("ffbd82")
+		gui.Open.Text = "Falha ao salvar"
+	elseif state == "Saving" then
+		panel.Status.Text = "Salvando dados…"
+		gui.Open.Text = "Salvando…"
+	elseif not profile then
+		panel.Status.Text = ""
+	elseif profile.StarterId then
+		panel.Status.Text = string.format("Equipe   %d / %d", #profile.Team, Catalog.TeamCapacity)
+	elseif simulated then
+		panel.Status.Text = "Teste local • Dados mantidos apenas neste servidor."
+	elseif preview then
+		panel.Status.Text = "Seu herói inicial só pode ser escolhido uma vez."
+	else
+		panel.Status.Text = "Escolha seu herói e sua classe inicial."
+	end
+end
+
+local function notice(state: string)
+	profile = nil
+	preview = nil
+	clear()
+	panel.Title.Text = notices[state][1]
+	panel.Notice.Text = notices[state][2]
+	panel.Notice.Visible = true
+	panel.Close.Visible = state ~= "Loading"
+	list.Visible = false
+	showPanel(true)
+	footer()
+end
+
+local onAction
+local function render()
+	clear()
+	panel.Notice.Visible = false
+	list.Visible = true
+	local inventory = profile.StarterId ~= nil
+	panel.Close.Visible = inventory
+	if inventory then
+		panel.Title.Text = "Meus heróis"
+		local ids = {}
+		for id in profile.Inventory do
+			table.insert(ids, id)
+		end
+		table.sort(ids)
+		for _, id in ids do
+			local hero = profile.Inventory[id]
+			local equipped = table.find(profile.Team, id) ~= nil
+			local card = Cards.create(list, Catalog.Definitions[hero.DefinitionId], hero, equipped, false, onAction)
+			table.insert(cards, card)
+		end
+	elseif preview then
+		panel.Title.Text = "Confirmar escolha?"
+		table.insert(cards, Cards.create(list, Catalog.Definitions[preview], nil, false, true, onAction))
+	else
+		panel.Title.Text = "Escolha seu herói"
+		for _, id in Catalog.Starters do
+			table.insert(cards, Cards.create(list, Catalog.Definitions[id], nil, false, false, onAction))
+		end
+	end
+	layout()
+	footer()
+end
+
+onAction = function(action: string, id: string?)
+	if busy or notices[dataState()] or (not profile and action ~= "Read") then
+		return
+	end
+	if action == "Preview" or action == "Back" then
+		preview = if action == "Preview" then id else nil
+		render()
+		return
+	end
+
+	busy = true
+	local ok, snapshot, problem = pcall(function()
+		return request:InvokeServer(action, id)
+	end)
+	busy = false
+	local state = dataState()
+	if notices[state] then
+		notice(state)
+		return
+	end
+	if ok and snapshot then
+		profile = snapshot
+		preview = nil
+		render()
+	elseif action == "Read" then
+		notice("LoadFailed")
+		return
+	end
+	if (not ok or problem) and state ~= "SaveFailed" then
+		panel.Status.Text = messages[problem] or "Ação indisponível. Tente novamente."
+	end
+end
+
+local function sync()
+	local state = dataState()
+	if notices[state] then
+		notice(state)
+	elseif not profile then
+		onAction("Read")
+	else
+		footer()
+	end
+end
+
+list:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+panel.Close.Activated:Connect(function()
+	if panel.Close.Visible then
+		showPanel(false)
+	end
+end)
+gui.Open.Activated:Connect(function()
+	showPanel(true)
+	if profile then
+		render()
+	else
+		sync()
+	end
+end)
+
+notice("Loading")
+gui.Enabled = true
+player:GetAttributeChangedSignal("HeroDataState"):Connect(sync)
+sync()
+]]></ProtectedString>
+					<bool name="Disabled">false</bool>
+					<Content name="LinkedSource"><null></null></Content>
+					<token name="RunContext">0</token>
+					<string name="ScriptGuid">{97E93A91-C846-4C1B-88CF-EC266C27B4BB}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">HeroController</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008ad</UniqueId>
+				</Properties>
+			</Item>
 		</Item>
 		<Item class="StarterCharacterScripts" referent="RBX81CE42B3046C419293A8451E53B7D713">
 			<Properties>
@@ -1393,6 +1775,999 @@ zNLfaoZA///+//PAj5CH]]></BinaryString>
 			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 			<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f700000395</UniqueId>
 		</Properties>
+		<Item class="ScreenGui" referent="RBX7F94BE6FA16F463B88FF62D3E97BF156">
+			<Properties>
+				<bool name="ClipToDeviceSafeArea">true</bool>
+				<int name="DisplayOrder">5</int>
+				<token name="SafeAreaCompatibility">0</token>
+				<token name="ScreenInsets">2</token>
+				<bool name="Enabled">false</bool>
+				<token name="InputSinkEnabled">0</token>
+				<bool name="ResetOnSpawn">false</bool>
+				<token name="ZIndexBehavior">1</token>
+				<bool name="AutoLocalize">true</bool>
+				<Ref name="RootLocalizationTable">null</Ref>
+				<token name="SelectionBehaviorDown">0</token>
+				<token name="SelectionBehaviorLeft">0</token>
+				<token name="SelectionBehaviorRight">0</token>
+				<token name="SelectionBehaviorUp">0</token>
+				<bool name="SelectionGroup">false</bool>
+				<BinaryString name="AttributesSerialize"></BinaryString>
+				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+				<bool name="DefinesCapabilities">false</bool>
+				<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+				<string name="Name">HeroUI</string>
+				<BinaryString name="SerializedOverrides"></BinaryString>
+				<int64 name="SourceAssetId">-1</int64>
+				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008af</UniqueId>
+			</Properties>
+			<Item class="TextButton" referent="RBX17020DB604F943FBA9010C941B0DEFF4">
+				<Properties>
+					<Font name="FontFace">
+						<Family><url>rbxasset://fonts/families/GothamSSm.json</url></Family>
+						<Weight>700</Weight>
+						<Style>Normal</Style>
+						<CachedFaceId><url>rbxasset://fonts/Montserrat-Bold.ttf</url></CachedFaceId>
+					</Font>
+					<float name="LineHeight">1</float>
+					<string name="LocalizationMatchIdentifier"></string>
+					<string name="LocalizationMatchedSourceText"></string>
+					<int name="MaxVisibleGraphemes">-1</int>
+					<string name="OpenTypeFeatures"></string>
+					<bool name="RichText">false</bool>
+					<string name="Text">Meus her&#195;&#179;is</string>
+					<Color3 name="TextColor3">
+						<R>1</R>
+						<G>1</G>
+						<B>1</B>
+					</Color3>
+					<token name="TextDirection">0</token>
+					<bool name="TextScaled">false</bool>
+					<float name="TextSize">16</float>
+					<Color3 name="TextStrokeColor3">
+						<R>0</R>
+						<G>0</G>
+						<B>0</B>
+					</Color3>
+					<float name="TextStrokeTransparency">1</float>
+					<float name="TextTransparency">0</float>
+					<token name="TextTruncate">0</token>
+					<bool name="TextWrapped">false</bool>
+					<token name="TextXAlignment">2</token>
+					<token name="TextYAlignment">1</token>
+					<bool name="AutoButtonColor">true</bool>
+					<Ref name="HoverHapticEffect">null</Ref>
+					<bool name="Modal">false</bool>
+					<Ref name="PressHapticEffect">null</Ref>
+					<bool name="Selected">false</bool>
+					<token name="Style">0</token>
+					<bool name="Active">true</bool>
+					<Vector2 name="AnchorPoint">
+						<X>0.5</X>
+						<Y>1</Y>
+					</Vector2>
+					<token name="AutomaticSize">0</token>
+					<Color3 name="BackgroundColor3">
+						<R>0.145098045</R>
+						<G>0.211764708</G>
+						<B>0.329411775</B>
+					</Color3>
+					<float name="BackgroundTransparency">0</float>
+					<Color3 name="BorderColor3">
+						<R>0.105882354</R>
+						<G>0.164705887</G>
+						<B>0.20784314</B>
+					</Color3>
+					<token name="BorderMode">0</token>
+					<int name="BorderSizePixel">0</int>
+					<bool name="ClipsDescendants">false</bool>
+					<bool name="Draggable">false</bool>
+					<bool name="Interactable">true</bool>
+					<int name="LayoutOrder">0</int>
+					<Ref name="NextSelectionDown">null</Ref>
+					<Ref name="NextSelectionLeft">null</Ref>
+					<Ref name="NextSelectionRight">null</Ref>
+					<Ref name="NextSelectionUp">null</Ref>
+					<UDim2 name="Position">
+						<XS>0.5</XS>
+						<XO>0</XO>
+						<YS>1</YS>
+						<YO>-14</YO>
+					</UDim2>
+					<float name="Rotation">0</float>
+					<bool name="Selectable">true</bool>
+					<Ref name="SelectionImageObject">null</Ref>
+					<int name="SelectionOrder">0</int>
+					<token name="Sink">1</token>
+					<UDim2 name="Size">
+						<XS>0</XS>
+						<XO>140</XO>
+						<YS>0</YS>
+						<YO>46</YO>
+					</UDim2>
+					<token name="SizeConstraint">0</token>
+					<bool name="Visible">false</bool>
+					<int name="ZIndex">1</int>
+					<bool name="AutoLocalize">true</bool>
+					<Ref name="RootLocalizationTable">null</Ref>
+					<token name="SelectionBehaviorDown">0</token>
+					<token name="SelectionBehaviorLeft">0</token>
+					<token name="SelectionBehaviorRight">0</token>
+					<token name="SelectionBehaviorUp">0</token>
+					<bool name="SelectionGroup">false</bool>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Open</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008b0</UniqueId>
+				</Properties>
+				<Item class="UICorner" referent="RBXE96E9E050C6341D1912749EE48F06EFB">
+					<Properties>
+						<UDim name="BottomLeftRadius">
+							<S>0</S>
+							<O>12</O>
+						</UDim>
+						<UDim name="BottomRightRadius">
+							<S>0</S>
+							<O>12</O>
+						</UDim>
+						<UDim name="TopLeftRadius">
+							<S>0</S>
+							<O>12</O>
+						</UDim>
+						<UDim name="TopRightRadius">
+							<S>0</S>
+							<O>12</O>
+						</UDim>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">UICorner</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008b1</UniqueId>
+					</Properties>
+				</Item>
+			</Item>
+			<Item class="Frame" referent="RBX21EEA923CF17414DAE40B1C27C90433E">
+				<Properties>
+					<token name="Style">0</token>
+					<bool name="Active">true</bool>
+					<Vector2 name="AnchorPoint">
+						<X>0</X>
+						<Y>0</Y>
+					</Vector2>
+					<token name="AutomaticSize">0</token>
+					<Color3 name="BackgroundColor3">
+						<R>0.0313725509</R>
+						<G>0.0509803928</G>
+						<B>0.109803922</B>
+					</Color3>
+					<float name="BackgroundTransparency">0.239999995</float>
+					<Color3 name="BorderColor3">
+						<R>0.105882354</R>
+						<G>0.164705887</G>
+						<B>0.20784314</B>
+					</Color3>
+					<token name="BorderMode">0</token>
+					<int name="BorderSizePixel">0</int>
+					<bool name="ClipsDescendants">false</bool>
+					<bool name="Draggable">false</bool>
+					<bool name="Interactable">true</bool>
+					<int name="LayoutOrder">0</int>
+					<Ref name="NextSelectionDown">null</Ref>
+					<Ref name="NextSelectionLeft">null</Ref>
+					<Ref name="NextSelectionRight">null</Ref>
+					<Ref name="NextSelectionUp">null</Ref>
+					<UDim2 name="Position">
+						<XS>0</XS>
+						<XO>0</XO>
+						<YS>0</YS>
+						<YO>0</YO>
+					</UDim2>
+					<float name="Rotation">0</float>
+					<bool name="Selectable">false</bool>
+					<Ref name="SelectionImageObject">null</Ref>
+					<int name="SelectionOrder">0</int>
+					<token name="Sink">0</token>
+					<UDim2 name="Size">
+						<XS>1</XS>
+						<XO>0</XO>
+						<YS>1</YS>
+						<YO>0</YO>
+					</UDim2>
+					<token name="SizeConstraint">0</token>
+					<bool name="Visible">true</bool>
+					<int name="ZIndex">1</int>
+					<bool name="AutoLocalize">true</bool>
+					<Ref name="RootLocalizationTable">null</Ref>
+					<token name="SelectionBehaviorDown">0</token>
+					<token name="SelectionBehaviorLeft">0</token>
+					<token name="SelectionBehaviorRight">0</token>
+					<token name="SelectionBehaviorUp">0</token>
+					<bool name="SelectionGroup">false</bool>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Shade</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008b2</UniqueId>
+				</Properties>
+				<Item class="Frame" referent="RBXCE809AC61BC24316AA3E1E66DBCC0E17">
+					<Properties>
+						<token name="Style">0</token>
+						<bool name="Active">false</bool>
+						<Vector2 name="AnchorPoint">
+							<X>0.5</X>
+							<Y>0.5</Y>
+						</Vector2>
+						<token name="AutomaticSize">0</token>
+						<Color3 name="BackgroundColor3">
+							<R>0.0627451017</R>
+							<G>0.0980392173</G>
+							<B>0.176470593</B>
+						</Color3>
+						<float name="BackgroundTransparency">0</float>
+						<Color3 name="BorderColor3">
+							<R>0.105882354</R>
+							<G>0.164705887</G>
+							<B>0.20784314</B>
+						</Color3>
+						<token name="BorderMode">0</token>
+						<int name="BorderSizePixel">0</int>
+						<bool name="ClipsDescendants">false</bool>
+						<bool name="Draggable">false</bool>
+						<bool name="Interactable">true</bool>
+						<int name="LayoutOrder">0</int>
+						<Ref name="NextSelectionDown">null</Ref>
+						<Ref name="NextSelectionLeft">null</Ref>
+						<Ref name="NextSelectionRight">null</Ref>
+						<Ref name="NextSelectionUp">null</Ref>
+						<UDim2 name="Position">
+							<XS>0.5</XS>
+							<XO>0</XO>
+							<YS>0.5</YS>
+							<YO>0</YO>
+						</UDim2>
+						<float name="Rotation">0</float>
+						<bool name="Selectable">false</bool>
+						<Ref name="SelectionImageObject">null</Ref>
+						<int name="SelectionOrder">0</int>
+						<token name="Sink">0</token>
+						<UDim2 name="Size">
+							<XS>1</XS>
+							<XO>-16</XO>
+							<YS>1</YS>
+							<YO>-16</YO>
+						</UDim2>
+						<token name="SizeConstraint">0</token>
+						<bool name="Visible">true</bool>
+						<int name="ZIndex">1</int>
+						<bool name="AutoLocalize">true</bool>
+						<Ref name="RootLocalizationTable">null</Ref>
+						<token name="SelectionBehaviorDown">0</token>
+						<token name="SelectionBehaviorLeft">0</token>
+						<token name="SelectionBehaviorRight">0</token>
+						<token name="SelectionBehaviorUp">0</token>
+						<bool name="SelectionGroup">false</bool>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">Panel</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008b3</UniqueId>
+					</Properties>
+					<Item class="UICorner" referent="RBX1BB481167B574EA1BD8A2BF03C002336">
+						<Properties>
+							<UDim name="BottomLeftRadius">
+								<S>0</S>
+								<O>20</O>
+							</UDim>
+							<UDim name="BottomRightRadius">
+								<S>0</S>
+								<O>20</O>
+							</UDim>
+							<UDim name="TopLeftRadius">
+								<S>0</S>
+								<O>20</O>
+							</UDim>
+							<UDim name="TopRightRadius">
+								<S>0</S>
+								<O>20</O>
+							</UDim>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">UICorner</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008b4</UniqueId>
+						</Properties>
+					</Item>
+					<Item class="UISizeConstraint" referent="RBX68C30AA9A39644E8B5F12F65F5FAF398">
+						<Properties>
+							<Vector2 name="MaxSize">
+								<X>780</X>
+								<Y>534</Y>
+							</Vector2>
+							<Vector2 name="MinSize">
+								<X>0</X>
+								<Y>0</Y>
+							</Vector2>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">UISizeConstraint</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008b5</UniqueId>
+						</Properties>
+					</Item>
+					<Item class="TextLabel" referent="RBXCCA33F270BF0462BAFF9ECB81954DEF3">
+						<Properties>
+							<Font name="FontFace">
+								<Family><url>rbxasset://fonts/families/GothamSSm.json</url></Family>
+								<Weight>700</Weight>
+								<Style>Normal</Style>
+								<CachedFaceId><url>rbxasset://fonts/Montserrat-Bold.ttf</url></CachedFaceId>
+							</Font>
+							<float name="LineHeight">1</float>
+							<string name="LocalizationMatchIdentifier"></string>
+							<string name="LocalizationMatchedSourceText"></string>
+							<int name="MaxVisibleGraphemes">-1</int>
+							<string name="OpenTypeFeatures"></string>
+							<bool name="RichText">false</bool>
+							<string name="Text">LOST HEROES TRAINING</string>
+							<Color3 name="TextColor3">
+								<R>0.611764729</R>
+								<G>0.698039234</G>
+								<B>1</B>
+							</Color3>
+							<token name="TextDirection">0</token>
+							<bool name="TextScaled">false</bool>
+							<float name="TextSize">12</float>
+							<Color3 name="TextStrokeColor3">
+								<R>0</R>
+								<G>0</G>
+								<B>0</B>
+							</Color3>
+							<float name="TextStrokeTransparency">1</float>
+							<float name="TextTransparency">0</float>
+							<token name="TextTruncate">0</token>
+							<bool name="TextWrapped">false</bool>
+							<token name="TextXAlignment">0</token>
+							<token name="TextYAlignment">1</token>
+							<bool name="Active">false</bool>
+							<Vector2 name="AnchorPoint">
+								<X>0</X>
+								<Y>0</Y>
+							</Vector2>
+							<token name="AutomaticSize">0</token>
+							<Color3 name="BackgroundColor3">
+								<R>0.0666666701</R>
+								<G>0.0941176489</G>
+								<B>0.152941182</B>
+							</Color3>
+							<float name="BackgroundTransparency">1</float>
+							<Color3 name="BorderColor3">
+								<R>0.105882354</R>
+								<G>0.164705887</G>
+								<B>0.20784314</B>
+							</Color3>
+							<token name="BorderMode">0</token>
+							<int name="BorderSizePixel">0</int>
+							<bool name="ClipsDescendants">false</bool>
+							<bool name="Draggable">false</bool>
+							<bool name="Interactable">true</bool>
+							<int name="LayoutOrder">0</int>
+							<Ref name="NextSelectionDown">null</Ref>
+							<Ref name="NextSelectionLeft">null</Ref>
+							<Ref name="NextSelectionRight">null</Ref>
+							<Ref name="NextSelectionUp">null</Ref>
+							<UDim2 name="Position">
+								<XS>0</XS>
+								<XO>18</XO>
+								<YS>0</YS>
+								<YO>10</YO>
+							</UDim2>
+							<float name="Rotation">0</float>
+							<bool name="Selectable">false</bool>
+							<Ref name="SelectionImageObject">null</Ref>
+							<int name="SelectionOrder">0</int>
+							<token name="Sink">0</token>
+							<UDim2 name="Size">
+								<XS>1</XS>
+								<XO>-72</XO>
+								<YS>0</YS>
+								<YO>20</YO>
+							</UDim2>
+							<token name="SizeConstraint">0</token>
+							<bool name="Visible">true</bool>
+							<int name="ZIndex">1</int>
+							<bool name="AutoLocalize">true</bool>
+							<Ref name="RootLocalizationTable">null</Ref>
+							<token name="SelectionBehaviorDown">0</token>
+							<token name="SelectionBehaviorLeft">0</token>
+							<token name="SelectionBehaviorRight">0</token>
+							<token name="SelectionBehaviorUp">0</token>
+							<bool name="SelectionGroup">false</bool>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">Brand</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008b6</UniqueId>
+						</Properties>
+					</Item>
+					<Item class="TextLabel" referent="RBX34DFBC8B04F540A6AE371AA9C463DD85">
+						<Properties>
+							<Font name="FontFace">
+								<Family><url>rbxasset://fonts/families/GothamSSm.json</url></Family>
+								<Weight>700</Weight>
+								<Style>Normal</Style>
+								<CachedFaceId><url>rbxasset://fonts/Montserrat-Bold.ttf</url></CachedFaceId>
+							</Font>
+							<float name="LineHeight">1</float>
+							<string name="LocalizationMatchIdentifier"></string>
+							<string name="LocalizationMatchedSourceText"></string>
+							<int name="MaxVisibleGraphemes">-1</int>
+							<string name="OpenTypeFeatures"></string>
+							<bool name="RichText">false</bool>
+							<string name="Text">Carregando dados</string>
+							<Color3 name="TextColor3">
+								<R>0.968627453</R>
+								<G>0.972549021</G>
+								<B>1</B>
+							</Color3>
+							<token name="TextDirection">0</token>
+							<bool name="TextScaled">true</bool>
+							<float name="TextSize">26</float>
+							<Color3 name="TextStrokeColor3">
+								<R>0</R>
+								<G>0</G>
+								<B>0</B>
+							</Color3>
+							<float name="TextStrokeTransparency">1</float>
+							<float name="TextTransparency">0</float>
+							<token name="TextTruncate">0</token>
+							<bool name="TextWrapped">true</bool>
+							<token name="TextXAlignment">0</token>
+							<token name="TextYAlignment">1</token>
+							<bool name="Active">false</bool>
+							<Vector2 name="AnchorPoint">
+								<X>0</X>
+								<Y>0</Y>
+							</Vector2>
+							<token name="AutomaticSize">0</token>
+							<Color3 name="BackgroundColor3">
+								<R>0.0666666701</R>
+								<G>0.0941176489</G>
+								<B>0.152941182</B>
+							</Color3>
+							<float name="BackgroundTransparency">1</float>
+							<Color3 name="BorderColor3">
+								<R>0.105882354</R>
+								<G>0.164705887</G>
+								<B>0.20784314</B>
+							</Color3>
+							<token name="BorderMode">0</token>
+							<int name="BorderSizePixel">0</int>
+							<bool name="ClipsDescendants">false</bool>
+							<bool name="Draggable">false</bool>
+							<bool name="Interactable">true</bool>
+							<int name="LayoutOrder">0</int>
+							<Ref name="NextSelectionDown">null</Ref>
+							<Ref name="NextSelectionLeft">null</Ref>
+							<Ref name="NextSelectionRight">null</Ref>
+							<Ref name="NextSelectionUp">null</Ref>
+							<UDim2 name="Position">
+								<XS>0</XS>
+								<XO>17</XO>
+								<YS>0</YS>
+								<YO>30</YO>
+							</UDim2>
+							<float name="Rotation">0</float>
+							<bool name="Selectable">false</bool>
+							<Ref name="SelectionImageObject">null</Ref>
+							<int name="SelectionOrder">0</int>
+							<token name="Sink">0</token>
+							<UDim2 name="Size">
+								<XS>1</XS>
+								<XO>-72</XO>
+								<YS>0</YS>
+								<YO>34</YO>
+							</UDim2>
+							<token name="SizeConstraint">0</token>
+							<bool name="Visible">true</bool>
+							<int name="ZIndex">1</int>
+							<bool name="AutoLocalize">true</bool>
+							<Ref name="RootLocalizationTable">null</Ref>
+							<token name="SelectionBehaviorDown">0</token>
+							<token name="SelectionBehaviorLeft">0</token>
+							<token name="SelectionBehaviorRight">0</token>
+							<token name="SelectionBehaviorUp">0</token>
+							<bool name="SelectionGroup">false</bool>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">Title</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008b7</UniqueId>
+						</Properties>
+						<Item class="UITextSizeConstraint" referent="RBX2F7A90AD19D448BD97DD5388A9C7EB34">
+							<Properties>
+								<int name="MaxTextSize">26</int>
+								<int name="MinTextSize">1</int>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">UITextSizeConstraint</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008b8</UniqueId>
+							</Properties>
+						</Item>
+					</Item>
+					<Item class="TextButton" referent="RBXA45F8AC83C884E4894F86A17A50B999C">
+						<Properties>
+							<Font name="FontFace">
+								<Family><url>rbxasset://fonts/families/GothamSSm.json</url></Family>
+								<Weight>700</Weight>
+								<Style>Normal</Style>
+								<CachedFaceId><url>rbxasset://fonts/Montserrat-Bold.ttf</url></CachedFaceId>
+							</Font>
+							<float name="LineHeight">1</float>
+							<string name="LocalizationMatchIdentifier"></string>
+							<string name="LocalizationMatchedSourceText"></string>
+							<int name="MaxVisibleGraphemes">-1</int>
+							<string name="OpenTypeFeatures"></string>
+							<bool name="RichText">false</bool>
+							<string name="Text">&#195;&#151;</string>
+							<Color3 name="TextColor3">
+								<R>1</R>
+								<G>1</G>
+								<B>1</B>
+							</Color3>
+							<token name="TextDirection">0</token>
+							<bool name="TextScaled">false</bool>
+							<float name="TextSize">26</float>
+							<Color3 name="TextStrokeColor3">
+								<R>0</R>
+								<G>0</G>
+								<B>0</B>
+							</Color3>
+							<float name="TextStrokeTransparency">1</float>
+							<float name="TextTransparency">0</float>
+							<token name="TextTruncate">0</token>
+							<bool name="TextWrapped">false</bool>
+							<token name="TextXAlignment">2</token>
+							<token name="TextYAlignment">1</token>
+							<bool name="AutoButtonColor">true</bool>
+							<Ref name="HoverHapticEffect">null</Ref>
+							<bool name="Modal">false</bool>
+							<Ref name="PressHapticEffect">null</Ref>
+							<bool name="Selected">false</bool>
+							<token name="Style">0</token>
+							<bool name="Active">true</bool>
+							<Vector2 name="AnchorPoint">
+								<X>0</X>
+								<Y>0</Y>
+							</Vector2>
+							<token name="AutomaticSize">0</token>
+							<Color3 name="BackgroundColor3">
+								<R>0.145098045</R>
+								<G>0.211764708</G>
+								<B>0.329411775</B>
+							</Color3>
+							<float name="BackgroundTransparency">0</float>
+							<Color3 name="BorderColor3">
+								<R>0.105882354</R>
+								<G>0.164705887</G>
+								<B>0.20784314</B>
+							</Color3>
+							<token name="BorderMode">0</token>
+							<int name="BorderSizePixel">0</int>
+							<bool name="ClipsDescendants">false</bool>
+							<bool name="Draggable">false</bool>
+							<bool name="Interactable">true</bool>
+							<int name="LayoutOrder">0</int>
+							<Ref name="NextSelectionDown">null</Ref>
+							<Ref name="NextSelectionLeft">null</Ref>
+							<Ref name="NextSelectionRight">null</Ref>
+							<Ref name="NextSelectionUp">null</Ref>
+							<UDim2 name="Position">
+								<XS>1</XS>
+								<XO>-56</XO>
+								<YS>0</YS>
+								<YO>13</YO>
+							</UDim2>
+							<float name="Rotation">0</float>
+							<bool name="Selectable">true</bool>
+							<Ref name="SelectionImageObject">null</Ref>
+							<int name="SelectionOrder">0</int>
+							<token name="Sink">1</token>
+							<UDim2 name="Size">
+								<XS>0</XS>
+								<XO>42</XO>
+								<YS>0</YS>
+								<YO>42</YO>
+							</UDim2>
+							<token name="SizeConstraint">0</token>
+							<bool name="Visible">false</bool>
+							<int name="ZIndex">1</int>
+							<bool name="AutoLocalize">true</bool>
+							<Ref name="RootLocalizationTable">null</Ref>
+							<token name="SelectionBehaviorDown">0</token>
+							<token name="SelectionBehaviorLeft">0</token>
+							<token name="SelectionBehaviorRight">0</token>
+							<token name="SelectionBehaviorUp">0</token>
+							<bool name="SelectionGroup">false</bool>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">Close</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008b9</UniqueId>
+						</Properties>
+						<Item class="UICorner" referent="RBX19B54A3089E948B6B94B42BC2BBBC052">
+							<Properties>
+								<UDim name="BottomLeftRadius">
+									<S>0</S>
+									<O>12</O>
+								</UDim>
+								<UDim name="BottomRightRadius">
+									<S>0</S>
+									<O>12</O>
+								</UDim>
+								<UDim name="TopLeftRadius">
+									<S>0</S>
+									<O>12</O>
+								</UDim>
+								<UDim name="TopRightRadius">
+									<S>0</S>
+									<O>12</O>
+								</UDim>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">UICorner</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008ba</UniqueId>
+							</Properties>
+						</Item>
+					</Item>
+					<Item class="ScrollingFrame" referent="RBXD0D5617D2932448B89DC422265367789">
+						<Properties>
+							<token name="AutomaticCanvasSize">0</token>
+							<Content name="BottomImageContent">
+								<uri>rbxasset://textures/ui/Scroll/scroll-bottom.png</uri>
+							</Content>
+							<Vector2 name="CanvasPosition">
+								<X>0</X>
+								<Y>0</Y>
+							</Vector2>
+							<UDim2 name="CanvasSize">
+								<XS>0</XS>
+								<XO>0</XO>
+								<YS>0</YS>
+								<YO>0</YO>
+							</UDim2>
+							<token name="ElasticBehavior">0</token>
+							<token name="HorizontalScrollBarInset">0</token>
+							<Content name="MidImageContent">
+								<uri>rbxasset://textures/ui/Scroll/scroll-middle.png</uri>
+							</Content>
+							<Color3 name="ScrollBarImageColor3">
+								<R>0.588235319</R>
+								<G>0.65882355</G>
+								<B>0.819607854</B>
+							</Color3>
+							<float name="ScrollBarImageTransparency">0</float>
+							<int name="ScrollBarThickness">4</int>
+							<token name="ScrollingDirection">2</token>
+							<bool name="ScrollingEnabled">true</bool>
+							<Content name="TopImageContent">
+								<uri>rbxasset://textures/ui/Scroll/scroll-top.png</uri>
+							</Content>
+							<token name="VerticalScrollBarInset">0</token>
+							<token name="VerticalScrollBarPosition">0</token>
+							<bool name="Active">false</bool>
+							<Vector2 name="AnchorPoint">
+								<X>0</X>
+								<Y>0</Y>
+							</Vector2>
+							<token name="AutomaticSize">0</token>
+							<Color3 name="BackgroundColor3">
+								<R>0.0627451017</R>
+								<G>0.0980392173</G>
+								<B>0.176470593</B>
+							</Color3>
+							<float name="BackgroundTransparency">1</float>
+							<Color3 name="BorderColor3">
+								<R>0.105882354</R>
+								<G>0.164705887</G>
+								<B>0.20784314</B>
+							</Color3>
+							<token name="BorderMode">0</token>
+							<int name="BorderSizePixel">0</int>
+							<bool name="ClipsDescendants">true</bool>
+							<bool name="Draggable">false</bool>
+							<bool name="Interactable">true</bool>
+							<int name="LayoutOrder">0</int>
+							<Ref name="NextSelectionDown">null</Ref>
+							<Ref name="NextSelectionLeft">null</Ref>
+							<Ref name="NextSelectionRight">null</Ref>
+							<Ref name="NextSelectionUp">null</Ref>
+							<UDim2 name="Position">
+								<XS>0</XS>
+								<XO>12</XO>
+								<YS>0</YS>
+								<YO>72</YO>
+							</UDim2>
+							<float name="Rotation">0</float>
+							<bool name="Selectable">true</bool>
+							<Ref name="SelectionImageObject">null</Ref>
+							<int name="SelectionOrder">0</int>
+							<token name="Sink">0</token>
+							<UDim2 name="Size">
+								<XS>1</XS>
+								<XO>-24</XO>
+								<YS>1</YS>
+								<YO>-110</YO>
+							</UDim2>
+							<token name="SizeConstraint">0</token>
+							<bool name="Visible">true</bool>
+							<int name="ZIndex">1</int>
+							<bool name="AutoLocalize">true</bool>
+							<Ref name="RootLocalizationTable">null</Ref>
+							<token name="SelectionBehaviorDown">0</token>
+							<token name="SelectionBehaviorLeft">0</token>
+							<token name="SelectionBehaviorRight">0</token>
+							<token name="SelectionBehaviorUp">0</token>
+							<bool name="SelectionGroup">true</bool>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">Cards</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008bb</UniqueId>
+						</Properties>
+					</Item>
+					<Item class="TextLabel" referent="RBXBBD0CC1DE72947CF9D43574E9E5D2CC4">
+						<Properties>
+							<Font name="FontFace">
+								<Family><url>rbxasset://fonts/families/GothamSSm.json</url></Family>
+								<Weight>700</Weight>
+								<Style>Normal</Style>
+								<CachedFaceId><url>rbxasset://fonts/Montserrat-Bold.ttf</url></CachedFaceId>
+							</Font>
+							<float name="LineHeight">1</float>
+							<string name="LocalizationMatchIdentifier"></string>
+							<string name="LocalizationMatchedSourceText"></string>
+							<int name="MaxVisibleGraphemes">-1</int>
+							<string name="OpenTypeFeatures"></string>
+							<bool name="RichText">false</bool>
+							<string name="Text"></string>
+							<Color3 name="TextColor3">
+								<R>0.75686276</R>
+								<G>0.800000012</G>
+								<B>0.890196085</B>
+							</Color3>
+							<token name="TextDirection">0</token>
+							<bool name="TextScaled">false</bool>
+							<float name="TextSize">13</float>
+							<Color3 name="TextStrokeColor3">
+								<R>0</R>
+								<G>0</G>
+								<B>0</B>
+							</Color3>
+							<float name="TextStrokeTransparency">1</float>
+							<float name="TextTransparency">0</float>
+							<token name="TextTruncate">0</token>
+							<bool name="TextWrapped">true</bool>
+							<token name="TextXAlignment">2</token>
+							<token name="TextYAlignment">1</token>
+							<bool name="Active">false</bool>
+							<Vector2 name="AnchorPoint">
+								<X>0</X>
+								<Y>0</Y>
+							</Vector2>
+							<token name="AutomaticSize">0</token>
+							<Color3 name="BackgroundColor3">
+								<R>0.0666666701</R>
+								<G>0.0941176489</G>
+								<B>0.152941182</B>
+							</Color3>
+							<float name="BackgroundTransparency">1</float>
+							<Color3 name="BorderColor3">
+								<R>0.105882354</R>
+								<G>0.164705887</G>
+								<B>0.20784314</B>
+							</Color3>
+							<token name="BorderMode">0</token>
+							<int name="BorderSizePixel">0</int>
+							<bool name="ClipsDescendants">false</bool>
+							<bool name="Draggable">false</bool>
+							<bool name="Interactable">true</bool>
+							<int name="LayoutOrder">0</int>
+							<Ref name="NextSelectionDown">null</Ref>
+							<Ref name="NextSelectionLeft">null</Ref>
+							<Ref name="NextSelectionRight">null</Ref>
+							<Ref name="NextSelectionUp">null</Ref>
+							<UDim2 name="Position">
+								<XS>0</XS>
+								<XO>12</XO>
+								<YS>1</YS>
+								<YO>-35</YO>
+							</UDim2>
+							<float name="Rotation">0</float>
+							<bool name="Selectable">false</bool>
+							<Ref name="SelectionImageObject">null</Ref>
+							<int name="SelectionOrder">0</int>
+							<token name="Sink">0</token>
+							<UDim2 name="Size">
+								<XS>1</XS>
+								<XO>-24</XO>
+								<YS>0</YS>
+								<YO>32</YO>
+							</UDim2>
+							<token name="SizeConstraint">0</token>
+							<bool name="Visible">true</bool>
+							<int name="ZIndex">1</int>
+							<bool name="AutoLocalize">true</bool>
+							<Ref name="RootLocalizationTable">null</Ref>
+							<token name="SelectionBehaviorDown">0</token>
+							<token name="SelectionBehaviorLeft">0</token>
+							<token name="SelectionBehaviorRight">0</token>
+							<token name="SelectionBehaviorUp">0</token>
+							<bool name="SelectionGroup">false</bool>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">Status</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008bc</UniqueId>
+						</Properties>
+					</Item>
+					<Item class="TextLabel" referent="RBX60B1A2090E354250BD8E038BF7405AB8">
+						<Properties>
+							<Font name="FontFace">
+								<Family><url>rbxasset://fonts/families/GothamSSm.json</url></Family>
+								<Weight>400</Weight>
+								<Style>Normal</Style>
+								<CachedFaceId><url>rbxasset://fonts/Montserrat-Regular.ttf</url></CachedFaceId>
+							</Font>
+							<float name="LineHeight">1</float>
+							<string name="LocalizationMatchIdentifier"></string>
+							<string name="LocalizationMatchedSourceText"></string>
+							<int name="MaxVisibleGraphemes">-1</int>
+							<string name="OpenTypeFeatures"></string>
+							<bool name="RichText">false</bool>
+							<string name="Text">Buscando seus her&#195;&#179;is e sua equipe&#226;&#128;&#166;</string>
+							<Color3 name="TextColor3">
+								<R>0.75686276</R>
+								<G>0.800000012</G>
+								<B>0.890196085</B>
+							</Color3>
+							<token name="TextDirection">0</token>
+							<bool name="TextScaled">false</bool>
+							<float name="TextSize">17</float>
+							<Color3 name="TextStrokeColor3">
+								<R>0</R>
+								<G>0</G>
+								<B>0</B>
+							</Color3>
+							<float name="TextStrokeTransparency">1</float>
+							<float name="TextTransparency">0</float>
+							<token name="TextTruncate">0</token>
+							<bool name="TextWrapped">true</bool>
+							<token name="TextXAlignment">2</token>
+							<token name="TextYAlignment">1</token>
+							<bool name="Active">false</bool>
+							<Vector2 name="AnchorPoint">
+								<X>0.5</X>
+								<Y>0.5</Y>
+							</Vector2>
+							<token name="AutomaticSize">0</token>
+							<Color3 name="BackgroundColor3">
+								<R>0.0666666701</R>
+								<G>0.0941176489</G>
+								<B>0.152941182</B>
+							</Color3>
+							<float name="BackgroundTransparency">1</float>
+							<Color3 name="BorderColor3">
+								<R>0.105882354</R>
+								<G>0.164705887</G>
+								<B>0.20784314</B>
+							</Color3>
+							<token name="BorderMode">0</token>
+							<int name="BorderSizePixel">0</int>
+							<bool name="ClipsDescendants">false</bool>
+							<bool name="Draggable">false</bool>
+							<bool name="Interactable">true</bool>
+							<int name="LayoutOrder">0</int>
+							<Ref name="NextSelectionDown">null</Ref>
+							<Ref name="NextSelectionLeft">null</Ref>
+							<Ref name="NextSelectionRight">null</Ref>
+							<Ref name="NextSelectionUp">null</Ref>
+							<UDim2 name="Position">
+								<XS>0.5</XS>
+								<XO>0</XO>
+								<YS>0.5</YS>
+								<YO>0</YO>
+							</UDim2>
+							<float name="Rotation">0</float>
+							<bool name="Selectable">false</bool>
+							<Ref name="SelectionImageObject">null</Ref>
+							<int name="SelectionOrder">0</int>
+							<token name="Sink">0</token>
+							<UDim2 name="Size">
+								<XS>1</XS>
+								<XO>-48</XO>
+								<YS>1</YS>
+								<YO>-108</YO>
+							</UDim2>
+							<token name="SizeConstraint">0</token>
+							<bool name="Visible">true</bool>
+							<int name="ZIndex">1</int>
+							<bool name="AutoLocalize">true</bool>
+							<Ref name="RootLocalizationTable">null</Ref>
+							<token name="SelectionBehaviorDown">0</token>
+							<token name="SelectionBehaviorLeft">0</token>
+							<token name="SelectionBehaviorRight">0</token>
+							<token name="SelectionBehaviorUp">0</token>
+							<bool name="SelectionGroup">false</bool>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">7b8438cce46a5fbe0b4067f7000008bc</UniqueId>
+							<string name="Name">Notice</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f700001871</UniqueId>
+						</Properties>
+					</Item>
+				</Item>
+			</Item>
+		</Item>
 	</Item>
 	<Item class="LocalizationService" referent="RBX8A9D885FE4AB46A7BC7413D9182F9E7D">
 		<Properties>
@@ -1950,6 +3325,138 @@ zNLfaoZA///+//PAj5CH]]></BinaryString>
 			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 			<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000003c3</UniqueId>
 		</Properties>
+		<Item class="Folder" referent="RBXB9848D61709440518ABE9AF3B57DD44E">
+			<Properties>
+				<Content name="ExplorerIconContent">
+					<null></null>
+				</Content>
+				<Color3 name="IconTint">
+					<R>0</R>
+					<G>0</G>
+					<B>0</B>
+				</Color3>
+				<BinaryString name="AttributesSerialize"></BinaryString>
+				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+				<bool name="DefinesCapabilities">false</bool>
+				<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+				<string name="Name">Heroes</string>
+				<BinaryString name="SerializedOverrides"></BinaryString>
+				<int64 name="SourceAssetId">-1</int64>
+				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008a0</UniqueId>
+			</Properties>
+			<Item class="RemoteFunction" referent="RBX01A26506821042E3A519D1C298140EC7">
+				<Properties>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Request</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008a2</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX52F2901A57BF4BF1A65558089C4677A3">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+export type Stats = {
+	Health: number, Attack: number, Defense: number,
+	AttackSpeed: number, MoveSpeed: number, Range: number,
+}
+
+export type Definition = {
+	Id: string,
+	Name: string,
+	Element: string,
+	Class: string,
+	Subclass: string?,
+	Description: string,
+	BaseStats: Stats,
+	VisualId: string?,
+}
+
+export type Hero = {
+	Id: string,
+	DefinitionId: string,
+	Level: number,
+	XP: number,
+}
+
+export type Profile = {
+	SchemaVersion: number,
+	UserId: number,
+	StarterId: string?,
+	Inventory: {[string]: Hero},
+	Team: {string},
+}
+
+local elements: {[string]: {Name: string, Color: Color3, Icon: string}} = {
+	Fire = {Name = "Fogo", Color = Color3.fromRGB(255, 141, 98), Icon = "🔥"},
+	Water = {Name = "Água", Color = Color3.fromRGB(101, 202, 255), Icon = "💧"},
+	Earth = {Name = "Terra", Color = Color3.fromRGB(117, 227, 165), Icon = "🌱"},
+	Lightning = {Name = "Raio", Color = Color3.fromRGB(255, 214, 95), Icon = "⚡"},
+}
+
+local classes: {[string]: string} = {
+	Attacker = "Atacante",
+	Support = "Suporte",
+	Defender = "Defensor",
+	Speedster = "Velocista",
+}
+
+-- Nomes e atributos provisórios. Os IDs permanecem estáveis ao renomear.
+local definitions: {[string]: Definition} = {}
+local function register(definition: Definition)
+	assert(not definitions[definition.Id], "ID de herói repetido")
+	assert(elements[definition.Element] and classes[definition.Class], "Elemento ou classe inválida")
+	definitions[definition.Id] = definition
+end
+
+register({
+	Id = "hero_001", Name = "Kael", Element = "Fire", Class = "Attacker",
+	Description = "Concentra as chamas em golpes de alto impacto.",
+	BaseStats = {Health = 100, Attack = 18, Defense = 6, AttackSpeed = 1, MoveSpeed = 14, Range = 5},
+})
+register({
+	Id = "hero_002", Name = "Néria", Element = "Water", Class = "Support",
+	Description = "Guia as marés para apoiar seus aliados à distância.",
+	BaseStats = {Health = 95, Attack = 10, Defense = 8, AttackSpeed = 1, MoveSpeed = 14, Range = 12},
+})
+register({
+	Id = "hero_003", Name = "Toren", Element = "Earth", Class = "Defender",
+	Description = "Resiste aos impactos e protege a linha de frente.",
+	BaseStats = {Health = 150, Attack = 9, Defense = 16, AttackSpeed = 0.8, MoveSpeed = 11, Range = 4},
+})
+register({
+	Id = "hero_004", Name = "Zira", Element = "Lightning", Class = "Speedster",
+	Description = "Move-se como um raio e desfere golpes rápidos.",
+	BaseStats = {Health = 85, Attack = 12, Defense = 5, AttackSpeed = 1.6, MoveSpeed = 20, Range = 5},
+})
+
+return {
+	Elements = elements,
+	Classes = classes,
+	Definitions = definitions,
+	Starters = {"hero_001", "hero_002", "hero_003", "hero_004"},
+	TeamCapacity = 1,
+}
+]]></ProtectedString>
+					<string name="ScriptGuid">{63E52D14-F12E-477A-AE58-63AB3962367A}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Catalog</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008a3</UniqueId>
+				</Properties>
+			</Item>
+		</Item>
 	</Item>
 	<Item class="ServerScriptService" referent="RBX6583AACE07B24B41B573FEF6EA2DD13A">
 		<Properties>
@@ -1964,6 +3471,771 @@ zNLfaoZA///+//PAj5CH]]></BinaryString>
 			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 			<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000003c4</UniqueId>
 		</Properties>
+		<Item class="Folder" referent="RBXA16332625C694C878E06620C461EF0FF">
+			<Properties>
+				<Content name="ExplorerIconContent">
+					<null></null>
+				</Content>
+				<Color3 name="IconTint">
+					<R>0</R>
+					<G>0</G>
+					<B>0</B>
+				</Color3>
+				<BinaryString name="AttributesSerialize"></BinaryString>
+				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+				<bool name="DefinesCapabilities">false</bool>
+				<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+				<string name="Name">Heroes</string>
+				<BinaryString name="SerializedOverrides"></BinaryString>
+				<int64 name="SourceAssetId">-1</int64>
+				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008a1</UniqueId>
+			</Properties>
+			<Item class="ModuleScript" referent="RBX5477756D648048528E601AFEEC910643">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+local HttpService = game:GetService("HttpService")
+local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+local Schema = require(script.Parent.Persistence.ProfileSchema)
+type Profile = Catalog.Profile
+
+local Profiles = {}
+
+function Profiles.new(userId: number): Profile
+	return {
+		SchemaVersion = Schema.Version,
+		UserId = userId,
+		StarterId = nil,
+		Inventory = {},
+		Team = {},
+	}
+end
+
+-- Nenhuma operação abaixo cede a execução entre validação e alteração.
+function Profiles.apply(profile: Profile, action: string, id: string): string?
+	if action == "Choose" then
+		if profile.StarterId then
+			return "AlreadyChosen"
+		end
+		if not table.find(Catalog.Starters, id) or not Catalog.Definitions[id] then
+			return "InvalidStarter"
+		end
+		local instanceId = HttpService:GenerateGUID(false)
+		profile.Inventory[instanceId] = {
+			Id = instanceId,
+			DefinitionId = id,
+			Level = 1,
+			XP = 0,
+		}
+		profile.StarterId = id
+		return nil
+	end
+
+	if action ~= "Equip" and action ~= "Unequip" then
+		return "InvalidAction"
+	end
+	if not profile.Inventory[id] then
+		return "NotOwned"
+	end
+	local index = table.find(profile.Team, id)
+	if action == "Equip" then
+		if index then
+			return "AlreadyEquipped"
+		end
+		if #profile.Team >= Catalog.TeamCapacity then
+			return "TeamFull"
+		end
+		table.insert(profile.Team, id)
+	elseif index then
+		table.remove(profile.Team, index)
+	else
+		return "NotEquipped"
+	end
+	return nil
+end
+
+return Profiles
+]]></ProtectedString>
+					<string name="ScriptGuid">{55FA1DB3-F9EB-41FA-9A5F-B6F6CE8EBACC}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Profiles</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008a6</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="Script" referent="RBX23A2C562FD1243E584E9D02604E29BD0">
+				<Properties>
+					<ProtectedString name="Source"><![CDATA[--!strict
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local persistence = script.Parent.Persistence
+local Config = require(persistence.DataConfig)
+local Store = require(persistence.ProfileStore)
+local request = ReplicatedStorage.Heroes.Request
+
+local WINDOW_SECONDS = 1
+local MAX_REQUESTS = 8
+local MAX_ID_LENGTH = 64
+
+local studio = RunService:IsStudio()
+local simulated = studio and Config.StudioMode == "Memory"
+local function createAdapter()
+	if simulated then
+		return require(persistence.MemoryAdapter).new()
+	end
+	assert(not studio or Config.StudioMode == "DataStore", "StudioMode inválido")
+	return require(persistence.DataStoreAdapter).new(if studio then Config.StudioStore else Config.LiveStore)
+end
+
+local adapter = createAdapter()
+local stopping = false
+local sessions: {[Player]: {
+	data: Store.Session,
+	windowStart: number,
+	count: number,
+}} = {}
+
+local function open(player: Player)
+	if stopping or sessions[player] or player.Parent ~= Players then
+		return
+	end
+	player:SetAttribute("HeroStorageMode", if simulated then "Memory" else "DataStore")
+	player:SetAttribute("HeroDataState", "Loading")
+	local data = Store.new(adapter, player.UserId, function(state)
+		player:SetAttribute("HeroDataState", state)
+	end)
+	sessions[player] = {data = data, windowStart = os.clock(), count = 0}
+	task.spawn(Store.load, data)
+end
+
+local function close(player: Player)
+	local session = sessions[player]
+	if not session or session.data.closing then
+		return
+	end
+	Store.close(session.data)
+	sessions[player] = nil
+end
+
+-- O jogador vem do Roblox. O cliente só escolhe a operação e o identificador.
+request.OnServerInvoke = function(player: Player, action: unknown, id: unknown, ...: unknown)
+	local session = sessions[player]
+	if not session or stopping then
+		return nil, "NoSession"
+	end
+	local now = os.clock()
+	if now - session.windowStart >= WINDOW_SECONDS then
+		session.windowStart = now
+		session.count = 0
+	end
+	if session.count >= MAX_REQUESTS then
+		return nil, "RateLimited"
+	end
+	session.count += 1
+	local profile = Store.read(session.data)
+	if not profile then
+		return nil, session.data.status
+	end
+	if type(action) ~= "string" or select("#", ...) > 0 then
+		return nil, "BadRequest"
+	end
+	if action == "Read" and id == nil then
+		return profile, nil
+	end
+	if type(id) ~= "string" or #id == 0 or #id > MAX_ID_LENGTH then
+		return nil, "BadRequest"
+	end
+	local problem = Store.apply(session.data, action, id)
+	return Store.read(session.data), problem
+end
+
+Players.PlayerAdded:Connect(open)
+Players.PlayerRemoving:Connect(close)
+game:BindToClose(function()
+	stopping = true
+	local deadline = os.clock() + Config.ShutdownSeconds
+	for player in table.clone(sessions) do
+		task.spawn(close, player)
+	end
+	while next(sessions) and os.clock() < deadline do
+		task.wait()
+	end
+	if next(sessions) then
+		warn("Encerramento com gravações ainda sem confirmação")
+	end
+end)
+
+for _, player in Players:GetPlayers() do
+	open(player)
+end
+
+while not stopping do
+	task.wait(1)
+	for _, session in sessions do
+		if not session.data.busy then
+			task.spawn(Store.tick, session.data)
+		end
+	end
+end
+]]></ProtectedString>
+					<bool name="Disabled">false</bool>
+					<Content name="LinkedSource"><null></null></Content>
+					<token name="RunContext">0</token>
+					<string name="ScriptGuid">{F771DB37-B15E-4E89-BA83-3841F249EC68}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">HeroServer</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f7000008a8</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="Folder" referent="RBX8DBF1088902740BCA07FC5D8CFFBFF7F">
+				<Properties>
+					<Content name="ExplorerIconContent">
+						<null></null>
+					</Content>
+					<Color3 name="IconTint">
+						<R>0</R>
+						<G>0</G>
+						<B>0</B>
+					</Color3>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Persistence</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f700001866</UniqueId>
+				</Properties>
+				<Item class="ModuleScript" referent="RBX64E9A54BDA3F43FBB1D42210AAA6EDDC">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+-- O Studio local usa apenas memória. "DataStore" em Studio exige uma experiência de teste publicada.
+return table.freeze({
+	StudioMode = "Memory",
+	StudioStore = "LostHeroes_Studio",
+	LiveStore = "LostHeroes_Players",
+	AutoSaveSeconds = 60,
+	LeaseSeconds = 180,
+	RetrySeconds = 15,
+	Attempts = 3,
+	BackoffSeconds = 1,
+	ShutdownSeconds = 26,
+})
+]]></ProtectedString>
+						<string name="ScriptGuid">{45EB54DC-33BF-4566-B14D-DE89DC6C7A4E}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">DataConfig</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f700001867</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX11F5C9E7512745EE8AB835AFFF4B1BD7">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+local Catalog = require(game:GetService("ReplicatedStorage").Heroes.Catalog)
+type Profile = Catalog.Profile
+local Schema = {Version = 2}
+
+local function integer(value: any, minimum: number): boolean
+	return type(value) == "number" and value >= minimum and value <= 9007199254740991 and value % 1 == 0
+end
+
+function Schema.guid(value: any): boolean
+	return type(value) == "string" and #value == 36
+		and value:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$") ~= nil
+end
+
+-- Campos desconhecidos podem pertencer a outra versão. Nunca descartá-los ao gravar.
+local function knownFields(data: any, allowed: {[string]: boolean}): boolean
+	for key in data do
+		if not allowed[key] then
+			return false
+		end
+	end
+	return true
+end
+
+local profileFields = {SchemaVersion = true, UserId = true, StarterId = true, Inventory = true, Team = true}
+local heroFields = {Id = true, DefinitionId = true, Level = true, XP = true}
+
+-- A versão 1 é o perfil completo da Etapa 01. A versão 2 usa o mesmo conteúdo
+-- dentro de um registro com controle de sessão. A migração só ocorre após validação.
+function Schema.copy(data: any, userId: number): Profile?
+	if type(data) ~= "table" or not knownFields(data, profileFields) or data.UserId ~= userId then
+		return nil
+	end
+	if data.SchemaVersion ~= 1 and data.SchemaVersion ~= Schema.Version then
+		return nil
+	end
+	if type(data.Inventory) ~= "table" or type(data.Team) ~= "table" then
+		return nil
+	end
+	local starter = data.StarterId
+	if starter ~= nil and not table.find(Catalog.Starters, starter) then
+		return nil
+	end
+
+	local inventory: {[string]: Catalog.Hero} = {}
+	local hasStarter = false
+	for id, hero in data.Inventory do
+		if not Schema.guid(id) or type(hero) ~= "table" or not knownFields(hero, heroFields) then
+			return nil
+		end
+		if hero.Id ~= id or type(hero.DefinitionId) ~= "string" or not Catalog.Definitions[hero.DefinitionId] then
+			return nil
+		end
+		if not integer(hero.Level, 1) or not integer(hero.XP, 0) then
+			return nil
+		end
+		inventory[id] = table.clone(hero)
+		if hero.DefinitionId == starter then
+			hasStarter = true
+		end
+	end
+	if (starter == nil and next(inventory) ~= nil) or (starter ~= nil and not hasStarter) then
+		return nil
+	end
+
+	local team: {string} = {}
+	local seen: {[string]: boolean} = {}
+	local count = 0
+	for slot, id in data.Team do
+		if not integer(slot, 1) or slot > Catalog.TeamCapacity or not inventory[id] or seen[id] then
+			return nil
+		end
+		count += 1
+		team[slot] = id
+		seen[id] = true
+	end
+	for slot = 1, count do
+		if not team[slot] then
+			return nil
+		end
+	end
+	return {
+		SchemaVersion = Schema.Version,
+		UserId = userId,
+		StarterId = starter,
+		Inventory = inventory,
+		Team = team,
+	}
+end
+
+export type Lock = {Token: string, ExpiresAt: number}
+export type Record = {Profile: Profile, Lock: Lock?, CommitId: string}
+
+function Schema.decode(raw: any, userId: number): (Profile?, Lock?)
+	if type(raw) ~= "table" then
+		return nil, nil
+	end
+	if raw.SchemaVersion == 1 then
+		return Schema.copy(raw, userId), nil
+	end
+	if not knownFields(raw, {Profile = true, Lock = true, CommitId = true}) or not Schema.guid(raw.CommitId) then
+		return nil, nil
+	end
+	local lock = raw.Lock
+	if lock ~= nil then
+		if type(lock) ~= "table" or not knownFields(lock, {Token = true, ExpiresAt = true}) then
+			return nil, nil
+		end
+		if not Schema.guid(lock.Token) or not integer(lock.ExpiresAt, 1) then
+			return nil, nil
+		end
+	end
+	return Schema.copy(raw.Profile, userId), lock
+end
+
+return Schema
+]]></ProtectedString>
+						<string name="ScriptGuid">{A50C0946-CB61-4A48-A414-520934524DC1}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">ProfileSchema</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f700001868</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX4DD85FAC2B15497F9440961B76F74DD4">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+local DataStoreService = game:GetService("DataStoreService")
+local DataStoreAdapter = {}
+
+function DataStoreAdapter.new(name: string)
+	local store: DataStore? = nil
+	local function update(key: string, userId: number, transform: (any) -> any): any
+		-- A abertura também pode falhar. Faz parte da operação protegida por pcall.
+		local database = store or DataStoreService:GetDataStore(name)
+		store = database
+		local reads = DataStoreService:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardRead)
+		local writes = DataStoreService:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.StandardWrite)
+		if math.min(reads, writes) < 1 then
+			error("Orçamento de DataStore esgotado")
+		end
+
+		local saved = database:UpdateAsync(key, function(old, info)
+			local value = transform(old)
+			if not value then
+				return nil
+			end
+			local users = if info then table.clone(info:GetUserIds()) else {}
+			if userId > 0 and not table.find(users, userId) then
+				table.insert(users, userId)
+			end
+			return value, users, if info then info:GetMetadata() else {}
+		end)
+		return saved
+	end
+	return {update = update}
+end
+
+return DataStoreAdapter
+]]></ProtectedString>
+						<string name="ScriptGuid">{67F15A5B-7020-40C1-8A13-2C710CC8A3E4}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">DataStoreAdapter</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f700001869</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX08D46F5C310A4DBDA31636B4FD524652">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+-- Um banco por servidor de teste. A cópia impede alterações fora de update.
+local RunService = game:GetService("RunService")
+local function copy(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local result = {}
+	for key, child in value do
+		result[key] = copy(child)
+	end
+	return result
+end
+
+local MemoryAdapter = {}
+
+function MemoryAdapter.new()
+	assert(RunService:IsStudio(), "Armazenamento simulado restrito ao Studio")
+	local records: {[string]: any} = {}
+	local function update(key: string, _userId: number, transform: (any) -> any): any
+		local result = transform(copy(records[key]))
+		if result ~= nil then
+			records[key] = copy(result)
+		end
+		return result
+	end
+	return {update = update}
+end
+
+return MemoryAdapter
+]]></ProtectedString>
+						<string name="ScriptGuid">{7817564A-643C-4674-A645-9AB0261DA982}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">MemoryAdapter</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f70000186a</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBXBBD15F1831204DFE86211413B0B1D8E6">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+local HttpService = game:GetService("HttpService")
+local Config = require(script.Parent.DataConfig)
+local Schema = require(script.Parent.ProfileSchema)
+local Profiles = require(script.Parent.Parent.Profiles)
+type Profile = typeof(Profiles.new(0))
+type Record = Schema.Record
+type Adapter = {update: (string, number, (any) -> any) -> any}
+
+local Store = {}
+export type Session = {
+	userId: number, key: string, token: string, expiresAt: number,
+	adapter: Adapter, publish: (string) -> (),
+	profile: Profile?, status: string,
+	revision: number, savedRevision: number, nextSave: number, urgent: boolean,
+	busy: boolean, closing: boolean, closed: boolean,
+}
+
+function Store.new(adapter: Adapter, userId: number, publish: (string) -> ()): Session
+	return {
+		userId = userId, key = "Player_" .. userId,
+		token = HttpService:GenerateGUID(false), expiresAt = 0,
+		adapter = adapter, publish = publish, profile = nil, status = "Loading",
+		revision = 0, savedRevision = 0, nextSave = 0, urgent = false,
+		busy = false, closing = false, closed = false,
+	}
+end
+
+local function status(session: Session, value: string)
+	session.status = value
+	if not session.closing then
+		session.publish(value)
+	end
+end
+
+local function validLease(session: Session): boolean
+	if session.status == "Unavailable" or not session.profile then
+		return false
+	end
+	if os.time() >= session.expiresAt then
+		status(session, "Unavailable")
+		return false
+	end
+	return true
+end
+
+-- UpdateAsync pode repetir a função. Ela não altera o perfil em memória.
+-- Só uma resposta confirmada permite avançar savedRevision.
+local function commit(session: Session, snapshot: Profile?, release: boolean): (Record?, string?)
+	local loading = snapshot == nil
+	local operation = HttpService:GenerateGUID(false)
+	local rejection: string? = nil
+	local confirmedRelease: Record? = nil
+	local function transform(raw: any): Record?
+		rejection = nil
+		confirmedRelease = nil
+		local previous, lock = Schema.decode(raw, session.userId)
+		local now = os.time()
+		if raw ~= nil and not previous then
+			rejection = "InvalidData"
+			return nil
+		end
+		if snapshot == nil then
+			if lock and lock.Token ~= session.token and lock.ExpiresAt > now then
+				rejection = "Locked"
+				return nil
+			end
+		else
+			-- Um retorno perdido após a liberação não autoriza outra gravação.
+			if release and previous and not lock and raw.CommitId == operation then
+				confirmedRelease = raw
+				return nil
+			end
+			if not previous or not lock or lock.Token ~= session.token or lock.ExpiresAt <= now
+				or session.status == "Unavailable" or now >= session.expiresAt then
+				rejection = "LostLock"
+				return nil
+			end
+			if previous.StarterId and previous.StarterId ~= snapshot.StarterId then
+				rejection = "InvalidData"
+				return nil
+			end
+			for id, hero in previous.Inventory do
+				local current = snapshot.Inventory[id]
+				if not current or current.DefinitionId ~= hero.DefinitionId then
+					rejection = "InvalidData"
+					return nil
+				end
+			end
+		end
+
+		local nextLock = if release then nil else {
+			Token = session.token, ExpiresAt = now + Config.LeaseSeconds,
+		}
+		-- Apenas uma leitura atômica bem-sucedida com chave ausente chega a Profiles.new.
+		return {
+			Profile = snapshot or previous or Profiles.new(session.userId),
+			Lock = nextLock,
+			CommitId = operation,
+		}
+	end
+
+	for attempt = 1, Config.Attempts do
+		rejection = nil
+		local ok, value = pcall(session.adapter.update, session.key, session.userId, transform)
+		if ok and confirmedRelease then
+			return confirmedRelease, nil
+		end
+		if ok and value and value.CommitId == operation then
+			return value, nil
+		end
+		if ok and rejection and rejection ~= "Locked" then
+			return nil, rejection
+		end
+		if loading and session.closing then
+			break
+		end
+		if attempt < Config.Attempts then
+			task.wait(Config.BackoffSeconds * 2 ^ (attempt - 1))
+		end
+	end
+	return nil, rejection or "StorageError"
+end
+
+function Store.load(session: Session)
+	if session.busy or session.closing or session.status ~= "Loading" then
+		return
+	end
+	session.busy = true
+	local record, reason = commit(session, nil, false)
+	session.busy = false
+	if not record or not record.Lock or record.Lock.ExpiresAt <= os.time() then
+		status(session, if reason == "StorageError" then "LoadFailed" else "Unavailable")
+		warn("Falha ao carregar", session.key, reason or "Expired")
+		return
+	end
+	session.profile = record.Profile
+	session.expiresAt = record.Lock.ExpiresAt
+	-- Distribui as primeiras renovações para evitar picos no orçamento.
+	session.nextSave = os.clock() + Config.AutoSaveSeconds * (0.75 + math.random() * 0.25)
+	status(session, "Ready")
+end
+
+function Store.read(session: Session): Profile?
+	if session.closing or not validLease(session) then
+		return nil
+	end
+	return session.profile
+end
+
+function Store.save(session: Session): boolean
+	if session.busy or session.closed or not validLease(session) then
+		return false
+	end
+	local snapshot = Schema.copy(session.profile, session.userId)
+	if not snapshot then
+		status(session, "Unavailable")
+		warn("Perfil inválido, gravação bloqueada", session.key)
+		return false
+	end
+
+	session.busy = true
+	session.urgent = false
+	local release = session.closing
+	local revision = session.revision
+	if revision ~= session.savedRevision then
+		status(session, "Saving")
+	end
+	local record, reason = commit(session, snapshot, release)
+	session.busy = false
+	if session.status == "Unavailable" then
+		return false
+	end
+	if not record then
+		warn("Falha ao salvar", session.key, reason)
+		if reason == "StorageError" and validLease(session) then
+			session.nextSave = os.clock() + Config.RetrySeconds
+			status(session, "SaveFailed")
+		else
+			status(session, "Unavailable")
+		end
+		return false
+	end
+	if not release then
+		if not record.Lock or record.Lock.ExpiresAt <= os.time() then
+			status(session, "Unavailable")
+			return false
+		end
+		session.expiresAt = record.Lock.ExpiresAt
+	end
+	session.savedRevision = revision
+	session.nextSave = os.clock() + Config.AutoSaveSeconds
+	status(session, "Ready")
+	return true
+end
+
+function Store.apply(session: Session, action: string, id: string): string?
+	local profile = Store.read(session)
+	if not profile then
+		return "Unavailable"
+	end
+	local problem = Profiles.apply(profile, action, id)
+	if not problem then
+		session.revision += 1
+		if action == "Choose" then
+			session.urgent = true
+			task.defer(function()
+				if session.urgent and not session.closing then
+					Store.save(session)
+				end
+			end)
+		end
+	end
+	return problem
+end
+
+function Store.tick(session: Session)
+	-- Mesmo um perfil limpo precisa renovar o bloqueio.
+	if not session.busy and Store.read(session) and (session.urgent or os.clock() >= session.nextSave) then
+		Store.save(session)
+	end
+end
+
+function Store.close(session: Session)
+	if session.closing then
+		return
+	end
+	session.closing = true
+	-- Aguarda uma operação anterior e grava a versão mais recente junto com a liberação.
+	while session.busy do
+		task.wait()
+	end
+	if session.profile then
+		local saved = Store.save(session)
+		if not saved and session.savedRevision ~= session.revision then
+			warn("Alterações sem confirmação ao sair", session.key)
+		end
+	end
+	session.closed = true
+end
+
+return Store
+]]></ProtectedString>
+						<string name="ScriptGuid">{9452A97F-67B5-4AA4-A4A9-19914B890558}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">ProfileStore</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">7b8438cce46a5fbe0b4067f70000186b</UniqueId>
+					</Properties>
+				</Item>
+			</Item>
+		</Item>
 	</Item>
 	<Item class="ServerStorage" referent="RBXA13857E810DD40098B23DC2B0E983D3B">
 		<Properties>
