@@ -1,8 +1,8 @@
 # Arquitetura local
 
-Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na Etapa 08.5D.4. Os caminhos são da árvore do Studio. Há 40 componentes de código. HeroServer é Script. HeroController, HeroGait e CombatController são LocalScripts. Os outros 36 são ModuleScripts.
+Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na Etapa 09A. Os caminhos são da árvore do Studio. Há 40 componentes de código. HeroServer é Script. HeroController, HeroGait e CombatController são LocalScripts. Os outros 36 são ModuleScripts.
 
-StarterGui/HeroUI hospeda a interface. ServerStorage contém HeroModels e EnemyModels. Workspace contém Baseplate, SpawnLocation e PvETestArea. ActiveHeroes e Enemies são coleções de execução no Workspace. O avatar permanece independente do acompanhante.
+StarterGui/HeroUI hospeda a interface. ServerStorage contém HeroModels e EnemyModels. Workspace mantém SpawnLocation e Terrain. O [cenário estático](WORLD_09A.md) fica em World, com Regions, RiverCrossing e Perimeter. ActiveHeroes e Enemies continuam coleções de execução diretamente no Workspace. O avatar permanece independente do acompanhante.
 
 ## Componentes
 
@@ -46,10 +46,10 @@ StarterGui/HeroUI hospeda a interface. ServerStorage contém HeroModels e EnemyM
 
 ### ServerScriptService/Heroes/Combat
 
-- `CombatConfig` — Área, limites, intervalos e constantes de dano.
+- `CombatConfig` — Encounters associa o tipo a uma origem absoluta e um volume de treino ou floresta. Centraliza limites, intervalos e constantes de dano.
 - `EnemyCatalog` — Parâmetros e recompensas dos inimigos.
 - `DamageService` — Resolução de golpes, mitigação e perda efetiva.
-- `TargetService` — Validação e controle do alvo.
+- `TargetService` — Resolve a região pelo tipo privado do alvo. Exige avatar, herói e alvo no mesmo volume permitido na seleção e na revalidação por CombatService, mesmo quando o cliente mantém uma ordem antiga.
 - `EnemyService` — Criação e ciclo de vida dos inimigos.
 - `CombatService` — Coordenação de perseguição, ataques, retorno e recuperação.
 - `CombatEffects` — Contexto dos efeitos, aliados, cura e sinais visuais.

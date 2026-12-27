@@ -22,6 +22,19 @@ Armaduras aprimoradas, adornos, efeitos elementais e variações de animação p
 
 Construa cenários low-poly estilizados, com detalhamento moderado, cores agradáveis e construções personalizadas. Concentre detalhes nos pontos de interesse. Simplifique elementos repetidos quando isso melhorar a leitura das rotas ou o desempenho mobile. Evite tanto espaços vazios de referências quanto ornamentos sem função visual.
 
+### Referência permanente de qualidade ambiental
+
+O padrão oficial é **low-poly estilizado com detalhamento moderado**. Evite o minimalismo de volumes genéricos, a repetição mecânica e a busca de fotorrealismo. As imagens indicadas pelo responsável orientam a qualidade e a composição. Crie interpretações próprias, sem reproduzir integralmente cenas, modelos ou layouts. Preserve as proporções dos personagens Roblox e a leitura das silhuetas em movimento.
+
+| Ambiente | Direção para a futura produção artística | Reserva espacial no blockout |
+|---|---|---|
+| Florestas | Árvores facetadas com copas e alturas variadas, solo em diferentes níveis, flores, arbustos e vegetação diversa. Rochas irregulares, clareiras e caminhos naturais compostos em conjunto. | Deixar faixas livres junto às trilhas, variar grupos e preservar a visão das bifurcações. |
+| Vilas | Arquitetura medieval estilizada, telhas representadas, vigas de madeira, portas e janelas próprias de cada construção. Caminhos de pedra, fontes, barris, bandeiras e pequenos objetos dão escala e variedade. | Reservar profundidade para beirais, fachadas e bancas. Manter livres saídas, encontros de ruas e o contorno da fonte. |
+| Ruínas | Alvenaria estilizada com pedras irregulares, colunas e estruturas parcialmente destruídas. Integrar vegetação à arquitetura, cristais e elementos mágicos. | Alternar massas inteiras e quebradas, com passagens legíveis e espaço para a câmera. |
+| Dungeons | Arquitetura temática, portões e pilares personalizados, luz atmosférica e decoração coerente com a região. Cristais, monumentos e estruturas mágicas criam marcos próprios. | Na 09A há somente uma reserva de acesso fechada. O interior e a iluminação temática dependem de outra autorização. |
+
+Distribua o detalhe por distância de leitura. Priorize os marcos principais, varie módulos repetidos e concentre vegetação miúda longe da circulação. Verifique visibilidade, custo das sombras, materiais, triângulos e colisão em vistas densas e em telas pequenas. Os próximos modelos mais elaborados serão originais e poderão ser produzidos no Blender quando autorizados. Os volumes, cores, construções e nomes do [blockout](WORLD_09A.md) continuam provisórios.
+
 Na vista de exploração, o jogador deve conseguir identificar o próximo marco e distinguir o caminho percorrível. Considere a câmera e a circulação dos acompanhantes. Avalie o custo das repetições na cena inteira, especialmente em vistas longas e telas pequenas.
 
 Equilibre cores vibrantes com tons controlados para transmitir fantasia épica, aventura, esperança e mistério. Use iluminação estilizada apropriada a cada região. A atmosfera pode variar entre regiões e cada personagem pode ter sua própria paleta.
@@ -34,7 +47,7 @@ Use menus inspirados em RPGs modernos de fantasia, com hierarquia de informaçõ
 
 - **08.5D.2** — Aprovada com ressalvas para experimentação local. Permanecem abertas a equivalência de materiais, a estabilidade como plataforma e a portabilidade externa.
 - **08.5D.3** — [Piloto](#kael-no-sandbox) aprovado com ressalvas técnicas. Aparência R2 aprovada em definitivo.
-- **08.5D.4** — [Kael R2 no projeto principal](#kael-r2-no-projeto-principal) em revisão local.
+- **08.5D.4** — [Kael R2 no projeto principal](#kael-r2-no-projeto-principal) aprovado com as ressalvas técnicas registradas.
 - **Produção** — Orçamentos por categoria, desempenho em aparelhos físicos e disponibilidade das malhas em outros ambientes dependem de medições. O [roteiro](ROADMAP.md) registra o estado de cada subetapa.
 
 ## Procedimentos técnicos experimentais

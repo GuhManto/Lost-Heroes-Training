@@ -16,7 +16,9 @@ O visual aprovado para `hero_001` é um jovem espadachim aventureiro, confiante 
 
 ## Ciclo implementado
 
-Escolha um inicial uma vez por perfil e equipe uma instância. Ela acompanha o avatar. Na arena, selecione um alvo manualmente. O herói se aproxima e ataca automaticamente até o fim do confronto ou cancelamento. A participação pode render XP individual e ouro ao dono. No Studio, troque ouro por tickets, invoque outra cópia ou cumpra a missão de teste. Novas aquisições entram desequipadas. A equipe comporta uma vaga.
+Escolha um inicial uma vez por perfil e equipe uma instância. Ela acompanha o avatar. No pátio, selecione o boneco neutro. Para enfrentar hostis, atravesse a ponte e entre na floresta com o herói. A seleção é manual. O herói se aproxima e ataca automaticamente até o fim do confronto ou cancelamento. Sair da região permitida interrompe o ataque. A participação pode render XP individual e ouro ao dono. No Studio, troque ouro por tickets, invoque outra cópia ou cumpra a missão de teste. Novas aquisições entram desequipadas. A equipe comporta uma vaga.
+
+Na [09A](WORLD_09A.md), os espaços de invocação, comércio e missões são referências físicas para orientação. A invocação de desenvolvimento continua disponível pela interface. O Saqueador da floresta conta para a missão existente Patrulha da arena. O portão reservado está fechado e não possui interação.
 
 ## Catálogo e passivas implementadas
 
@@ -68,4 +70,4 @@ Na Patrulha da arena, três vitórias válidas contra Saqueadores concedem uma �
 
 ## Futuro
 
-Regiões exploráveis além da arena, dungeons, chefes, outras fontes de aquisição, narrativa e cutscenes seguem o [roteiro](ROADMAP.md). Atribuições de subclasses aos iniciais e crédito por suporte dependem de decisão. Consulte as [pendências](KNOWN_ISSUES.md).
+Expansão das regiões, dungeons, chefes, outras fontes de aquisição, narrativa e cutscenes seguem o [roteiro](ROADMAP.md). Atribuições de subclasses aos iniciais e crédito por suporte dependem de decisão. Consulte as [pendências](KNOWN_ISSUES.md).

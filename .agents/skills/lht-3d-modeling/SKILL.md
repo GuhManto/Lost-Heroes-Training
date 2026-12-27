@@ -29,6 +29,11 @@ Consulte o [guia artístico](../../../docs/ART_GUIDE.md). Confira Upload to Robl
 - Inspecione normais, faces abertas, superfícies coplanares e ornamentos sobrepostos. Confira interseções, fixações e leitura da silhueta ao longo dos movimentos e transições no Blender e em Play.
 - Os 5.460 triângulos, dez MeshParts e atlas de 512 × 512 descrevem Kael R2. Defina o orçamento de cada personagem conforme sua finalidade e testes de carga.
 
+## Identidade ambiental
+Consulte a [referência ambiental](../../../docs/ART_GUIDE.md#referência-permanente-de-qualidade-ambiental). Em produção autorizada, crie no Blender módulos originais de low-poly estilizado com detalhe moderado. Varie copas facetadas, rochas, telhados com telhas representadas, vigas, vãos, alvenaria quebrada e fragmentos. Adapte portões, pilares, cristais e ornamentos à região. Use as referências como orientação de qualidade, preservando composição e identidade próprias.
+
+Teste os módulos montados no espaço reservado pelo blockout, com o avatar e acompanhantes. Preserve as rotas, concentre detalhe nos marcos e compare custo agregado e leitura em tela pequena. Adie a produção definitiva quando a tarefa se limitar ao blockout.
+
 ## Restrições
 Não utilize serviços pagos ou assets externos, publique ou envie assets permanentemente sem aprovação. Não sobrescreva fontes. Não trate um ID numérico local como comprovação de disponibilidade em outra máquina.
 

@@ -27,7 +27,13 @@ O conceito aprovado é um jovem espadachim aventureiro com influência oriental 
 
 ## Incorporação local de Kael na 08.5D.4
 
-Substituir somente a representação provisória de `hero_001` pela [R2 aprovada](ART_GUIDE.md#kael-r2-no-projeto-principal). Manter rig R6, sete movimentos locais por Motor6D, inventário, atributos, esquema 4 e combate do servidor. O tratamento de poses é específico de Kael. Preservar as fontes editáveis e os dados de reconstrução no repositório. A integração aguarda revisão. Publicação, distribuição permanente e início da 09A continuam sem autorização.
+O responsável aprovou a incorporação de [Kael R2](ART_GUIDE.md#kael-r2-no-projeto-principal) com as ressalvas técnicas documentadas. Manter rig R6, sete movimentos locais por Motor6D, inventário, atributos, esquema 4 e combate do servidor. O tratamento de poses é específico de Kael. Preservar as fontes editáveis e os dados de reconstrução no repositório.
+
+## Fundação do mundo na 09A
+
+A autorização cobre o [blockout funcional de duas regiões](WORLD_09A.md). A vila protege a saída e o treino. A ponte permite ida e volta a pé. O servidor restringe cada alvo ao seu espaço de combate e mantém as distâncias e regras existentes. Um encontro por tipo preserva o ciclo de renascimento. Os nomes e a composição permanecem em avaliação.
+
+O [padrão ambiental](ART_GUIDE.md#referência-permanente-de-qualidade-ambiental) orienta a reserva de espaço e a produção posterior. Nenhuma aprovação de narrativa final, dungeon, produção artística definitiva ou início da 09B decorre desta decisão.
 
 Reutilizar um único `Sandbox.rbxlx` local fora do repositório para os ensaios. Preservar as evidências históricas e os editáveis. Conferir o arquivo ativo e desmarcar **Upload to Roblox** em cada importação. A existência do Sandbox não autoriza publicar, enviar assets ou substituir modelos no jogo principal.
 

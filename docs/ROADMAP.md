@@ -19,9 +19,9 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 08.5D.1 | Consolidação documental da direção artística | Aprovada |
 | 08.5D.2 | Validação complementar de materiais GLB e colisões | Aprovada com [ressalvas](KNOWN_ISSUES.md) para produção artística experimental local |
 | 08.5D.3 | Herói piloto, rigging e animações | Aprovada com ressalvas técnicas. Aparência R2 de Kael aprovada em definitivo |
-| 08.5D.4 | Incorporação oficial de Kael R2 | Integrada, salva e reaberta no projeto local. Aguarda revisão do responsável |
-| 09A | Fundação do mundo | Não iniciada e bloqueada |
-| 09B | Exploração e regiões | Não iniciada |
+| 08.5D.4 | Incorporação oficial de Kael R2 | Aprovada com ressalvas técnicas |
+| 09A | Fundação do mundo | [Blockout funcional](WORLD_09A.md) salvo e reaberto localmente. Em revisão |
+| 09B | Exploração e regiões | Não iniciada e bloqueada |
 | 09C | Dungeons e chefes | Não iniciada |
 | 10 | História e narrativa | Não iniciada |
 | 11 | Modelagem e identidade visual | Não iniciada |
@@ -30,4 +30,4 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 14 | Balanceamento e otimização | Não iniciada |
 | 15 | Preparação para lançamento | Não iniciada |
 
-A 09A continua bloqueada até aprovação da incorporação de Kael e autorização de início. Consulte o [guia artístico](ART_GUIDE.md#kael-r2-no-projeto-principal) e as [pendências técnicas](KNOWN_ISSUES.md).
+A 09B depende de revisão e autorização explícita. Consulte as [referências artísticas](ART_GUIDE.md) e as [pendências técnicas](KNOWN_ISSUES.md).

@@ -1,13 +1,13 @@
 # Lost Heroes Training
 
-RPG 3D em desenvolvimento local no Roblox. O jogador controla seu avatar, reúne heróis perdidos e treina cada cópia individualmente. Na arena de teste, escolhe um alvo e os acompanhantes executam o combate. A exploração livre de regiões e a história de recuperação dos heróis orientam as próximas fases.
+RPG 3D em desenvolvimento local no Roblox. O jogador controla seu avatar, reúne heróis perdidos e treina cada cópia individualmente. O primeiro [blockout explorável](docs/WORLD_09A.md) conecta uma vila segura à floresta. Os nomes, volumes e a aparência das regiões são provisórios.
 
 A versão local inclui escolha inicial, coleção, equipe, companheiros físicos, progressão, passivas, ouro e protótipos de invocação e missão. Consulte o [roteiro](docs/ROADMAP.md) para acompanhar as aprovações e as etapas ainda bloqueadas.
 
 ## Abrir localmente
 
 1. Abra [LostHeroesTraining.rbxlx](LostHeroesTraining.rbxlx) pelo comando de abrir arquivo local no Roblox Studio. O arquivo contém a experiência e o código Luau.
-2. Para experimentar, use Play, confirme um herói, abra o inventário, equipe-o e selecione um inimigo na arena. Use Stop para retornar a Edit.
+2. Use Play, confirme um herói e equipe-o pelo inventário. Contorne a fonte, visite o pátio de treino a leste e siga pela ponte ao norte. Selecione o Saqueador na primeira clareira ou suba até o Colosso. Use Stop para retornar a Edit.
 3. O Studio está configurado para memória. Não conte com retenção entre sessões. Não é preciso publicar nem habilitar acesso a serviços externos para esse fluxo.
 
 ## Estrutura e ferramentas
