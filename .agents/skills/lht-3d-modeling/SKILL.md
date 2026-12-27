@@ -19,6 +19,9 @@ Produza um modelo editável e verifique a fidelidade entre programas no escopo s
 ## Evidência da Etapa 08.5A
 O Prisma da Maré teve 844 vértices, 1.504 triângulos, oito objetos de malha, seis materiais, oito MeshParts e altura de seis studs. A meta de 2.000 triângulos valeu apenas para esse experimento. O FBX chegou cinza em Plastic. Foi preciso reaplicar Slate, Metal, SmoothPlastic e Neon no Studio. Neon sozinho não ilumina o entorno como uma luz. Exportou-se GLB sem validar a transferência de materiais. Raios e quedas curtas passaram, a queda alta foi inconclusiva. A reabertura funcionou na mesma máquina. Portabilidade e disponibilidade em produção seguem desconhecidas.
 
+## Verificações incorporadas na 08.5D.2
+Consulte o [guia artístico](../../../docs/ART_GUIDE.md). Confira Upload to Roblox por arquivo, inclusive em filas. Para cores de vértice, confirme COLOR_0 e Ignore Vertex Colors desmarcado. Para PBR, verifique UVs, imagens, mapas e aparência após reabertura. Compare IDs ao reabrir a mesma experiência. Ao reimportar, compare nomes, geometria e aparência, pois os IDs podem mudar. Em quedas, descarte sobreposição inicial e registre contatos, velocidade e trajetória até o repouso.
+
 ## Restrições
 Não utilize serviços pagos ou assets externos, publique ou envie assets permanentemente sem aprovação. Não sobrescreva fontes. Não trate um ID numérico local como comprovação de disponibilidade em outra máquina.
 

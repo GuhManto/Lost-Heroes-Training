@@ -7,10 +7,10 @@ Prioridade sugerida para revisão. Alta indica risco para dados, distribuição 
 | 1 | Alta | DataStore real não validado | Testar gravação, retorno e disputa de sessão em ambiente isolado autorizado |
 | 2 | Alta | Carga de produção desconhecida | Medir carga crescente com jogadores, acompanhantes e inimigos |
 | 3 | Alta | Mobile físico pendente | Medir toque, memória, quadros e estabilidade em aparelhos reais |
-| 4 | Média | FBX perdeu materiais no estudo | Comparar reimportação e documentar reaplicação |
-| 5 | Média | GLB exportado, transferência de materiais não validada | Na 08.5D.2, importar e comparar com o original sob iluminação equivalente |
-| 6 | Média | Colisões parcialmente validadas na 08.5A | Na 08.5D.2, repetir a queda alta inconclusiva e verificar contato e navegação |
-| 7 | Alta | Portabilidade de malhas desconhecida | Confirmar acesso e carregamento em outra máquina |
+| 4 | Média | FBX e GLB original cinza nas duas experiências | A reaplicação nativa por nome funcionou. Conservar o mapeamento de cada modelo |
+| 5 | Média | GLB com atlas reproduziu cores e mapas locais. Cores de vértice ficaram escuras | Verificar fidelidade PBR, transparência e emissão com amostras específicas antes de generalizar |
+| 6 | Média | Apoio e saída variam com o colisor | A queda de 7 studs foi esclarecida. Avaliar rebote de 24 studs e saída após salto antes de usar como plataforma. Ver [ensaios](ART_GUIDE.md) |
+| 7 | Alta | Persistência local verificada. Disponibilidade fora da máquina desconhecida | Verificar outra conta, máquina e ambiente de produção apenas quando autorizados |
 | 8 | Média | Modelos e animações provisórios | Na 08.5D.3, validar rigging, deformação, animações e custo do piloto. Kael é o candidato inicial e sua aparência definitiva requer aprovação antes da modelagem |
 | 9 | Média | Balanceamento provisório | Comparar progressão, recompensas e taxas com metas aprovadas |
 | 10 | Média | Iniciais sem subclasses oficiais | Aprovar atribuições antes de alterar o catálogo |
@@ -18,3 +18,4 @@ Prioridade sugerida para revisão. Alta indica risco para dados, distribuição 
 | 12 | Média | Equipe limitada a uma vaga | Aprovar capacidade futura e validar formação e custo |
 | 13 | Média | Direção artística aprovada, desenhos individuais, composição final da interface e roteiro em aberto | Revisar cada desenho conforme o [guia artístico](ART_GUIDE.md), definir posições da interface após avaliar leitura em computador e mobile e submeter o roteiro ao responsável |
 | 14 | Baixa | Seleção automática das skills em novas conversas não testada | Observar escolha em tarefas sem invocação explícita, separadamente da descoberta |
+| 15 | Média | SHA-256 do PrismaDaMare.rbxlx experimental divergiu do manifesto da 08.5D.2 antes da retomada | XML legível, oito malhas presentes. Preservar as versões e comparar com a cópia histórica se disponível. O projeto principal e as fontes artísticas conferem |

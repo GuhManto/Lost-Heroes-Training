@@ -16,8 +16,8 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 08.5A | Integração artística | Aprovada com ressalvas para arte experimental |
 | 08.5B | Skills | Aprovada, seis skills reconhecidas |
 | 08.5C | Organização e documentação | Aprovada |
-| 08.5D.1 | Consolidação documental da direção artística | Direção aprovada, documentação aguardando revisão |
-| 08.5D.2 | Validação complementar de materiais GLB e colisões | Não iniciada e bloqueada |
+| 08.5D.1 | Consolidação documental da direção artística | Aprovada |
+| 08.5D.2 | Validação complementar de materiais GLB e colisões | Ensaios locais realizados, [ressalvas](KNOWN_ISSUES.md) aguardando revisão |
 | 08.5D.3 | Herói piloto, rigging e animações | Não iniciada e bloqueada |
 | 09A | Fundação do mundo | Não iniciada e bloqueada |
 | 09B | Exploração e regiões | Não iniciada |
