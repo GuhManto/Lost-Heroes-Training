@@ -17,8 +17,8 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 08.5B | Skills | Aprovada, seis skills reconhecidas |
 | 08.5C | Organização e documentação | Aprovada |
 | 08.5D.1 | Consolidação documental da direção artística | Aprovada |
-| 08.5D.2 | Validação complementar de materiais GLB e colisões | Ensaios locais realizados, [ressalvas](KNOWN_ISSUES.md) aguardando revisão |
-| 08.5D.3 | Herói piloto, rigging e animações | Não iniciada e bloqueada |
+| 08.5D.2 | Validação complementar de materiais GLB e colisões | Aprovada com [ressalvas](KNOWN_ISSUES.md) para produção artística experimental local |
+| 08.5D.3 | Herói piloto, rigging e animações | Kael testado em Sandbox local. Revisão artística e técnica pendente |
 | 09A | Fundação do mundo | Não iniciada e bloqueada |
 | 09B | Exploração e regiões | Não iniciada |
 | 09C | Dungeons e chefes | Não iniciada |
@@ -29,4 +29,4 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 14 | Balanceamento e otimização | Não iniciada |
 | 15 | Preparação para lançamento | Não iniciada |
 
-Kael é o candidato inicial ao piloto da 08.5D.3. Antes de modelá-lo, obtenha a aprovação do responsável para a aparência definitiva. Consulte o [guia artístico](ART_GUIDE.md) e as [pendências técnicas](KNOWN_ISSUES.md).
+A incorporação de Kael ao jogo principal e o início da 09A permanecem bloqueados. Consulte o [guia artístico](ART_GUIDE.md#kael-no-sandbox) e as [pendências técnicas](KNOWN_ISSUES.md).

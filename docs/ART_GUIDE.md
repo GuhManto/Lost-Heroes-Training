@@ -32,8 +32,8 @@ Use menus inspirados em RPGs modernos de fantasia, com hierarquia de informaçõ
 
 ## Especificações e validações pendentes
 
-- **08.5D.2** — Ensaios locais registrados abaixo. Permanecem abertas a equivalência de materiais, a estabilidade como plataforma e a portabilidade externa.
-- **08.5D.3** — Kael é o candidato inicial a herói piloto. O responsável pelo projeto deve aprovar sua aparência definitiva antes da modelagem. Rigging, deformação e animações ainda precisam de validação.
+- **08.5D.2** — Aprovada com ressalvas para experimentação local. Permanecem abertas a equivalência de materiais, a estabilidade como plataforma e a portabilidade externa.
+- **08.5D.3** — Conceito de Kael aprovado. O [piloto](#kael-no-sandbox) aguarda revisão artística e técnica.
 - **Produção** — Orçamentos por categoria, desempenho em aparelhos físicos e disponibilidade das malhas em outros ambientes dependem de medições. O [roteiro](ROADMAP.md) registra o estado de cada subetapa.
 
 ## Procedimentos técnicos experimentais
@@ -105,4 +105,20 @@ A primeira queda curta começou sobreposta a ornamentos. No controle a 3,2 studs
 
 Para decoração simples, E permite cores nativas automatizadas e C dispensa imagens se a tonalidade for aceitável. Para objetos mágicos, avaliar D com destaques nativos de E. A combinação ainda precisa de ensaio. Preferir colisor separado para o pedestal decorativo. Não homologar como plataforma jogável.
 
-Hipóteses a medir em novas amostras quando autorizadas — materiais reutilizáveis em construções, cores de vértice em vegetação, atlas PBR em armas e armaduras e GLB texturizado em personagens após testes de rigging e deformação. Sem orçamento universal ou resultado de desempenho mobile. Consulte as [pendências](KNOWN_ISSUES.md).
+Hipóteses a medir em novas amostras quando autorizadas — materiais reutilizáveis em construções, cores de vértice em vegetação, atlas PBR em armas e armaduras e personagens com deformação por ossos. Sem orçamento universal ou resultado de desempenho mobile. Consulte as [pendências](KNOWN_ISSUES.md).
+
+## Kael no Sandbox
+
+O jovem espadachim aventureiro usa casaco curto vermelho com transpasse, faixa, couro, ombreira única e espada de uma mão. A assimetria e os fechos sugerem a influência oriental. Preservar o rosto confiante, as mechas castanhas, a silhueta ágil, o vermelho, o corte da roupa e a espada. Proteções, adornos, tecidos, bainha, acabamento da espada, efeitos e movimentos admitem variações futuras sujeitas a aprovação.
+
+Reutilize apenas o `Sandbox.rbxlx` externo de `Lost Heroes Training - Art Pipeline Test`. Preserve os experimentos anteriores. Confirme a experiência ativa e a opção de upload desmarcada antes de importar. Mantenha fontes e evidências em `Heroes/Kael/` com Blender, Exports, Textures, Animations, Screenshots e Reports. Preserve o jogo principal até autorização específica.
+
+| Ensaio local | Evidência da 08.5D.3 |
+|---|---|
+| Modelo completo | 3.302 vértices no Blender, 5.964 triângulos com equipamento, 11 malhas e um atlas de cor de 512 × 512. A faixa de 3–6 mil triângulos vale só para o piloto |
+| Studio após reabertura | GLB visual com 11 MeshParts texturizadas. Correção de 180° em Y relativa ao pivô importado. Dimensões de repouso com espada de 4,03 × 5,48 × 3,74 studs. O provisório mede 3,48 × 5,40 × 1,76 |
+| Montagem | R6 rígido existente, HumanoidRootPart, seis Motor6D corporais, Grip para a espada e dez soldas. As malhas sem massa e sem colisão acompanham o corpo físico simplificado |
+| Movimento | Idle, Walk, Run, CombatIdle, Attack, HitReaction e Defeat usam ângulos compartilhados entre Blender e KaelPose. As exportações animadas guardam a linha do tempo por objeto. No Studio, HeroGait aciona as poses locais com base no estado replicado |
+| Compatibilidade | Em Play, o piloto contornou obstáculo, atacou, recebeu dano, caiu, retornou e foi desequipado. A adaptação ficou no modelo e no cliente do Sandbox. As regras do servidor permaneceram intactas |
+
+O atlas preservou a leitura cromática local. Aço e couro são indicados por cor e geometria. Não há validação de equivalência PBR, importação direta de animações, portabilidade externa ou desempenho em produção. A escolha de articulações rígidas reaproveita o R6 e mantém a espada independente. Malhas deformáveis exigiriam outro ensaio.

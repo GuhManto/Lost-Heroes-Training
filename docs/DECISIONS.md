@@ -19,7 +19,13 @@ O responsável aprovou as diretrizes gerais antes registradas como pendentes. O 
 - Fantasia épica, aventura, esperança e mistério. A iluminação acompanha a região e a paleta pode variar por personagem.
 - Menus de RPG de fantasia contemporâneo e HUD de exploração minimalista em computadores e dispositivos móveis.
 
-Kael é o candidato inicial ao piloto da 08.5D.3. A escolha como candidato não aprova seu desenho. O responsável deve aprovar a aparência definitiva antes da modelagem.
+## Ensaios de personagens na 08.5D.3
+
+O responsável aprovou a 08.5D.2 com ressalvas para produção artística experimental local. Os resultados do Prisma da Maré valem para aquela amostra estática. Materiais, colisões e portabilidade exigem verificação por aplicação.
+
+A autorização específica para modelar Kael substitui a espera pelo desenho definitivo. O conceito aprovado é um jovem espadachim aventureiro com influência oriental discreta. O [candidato](ART_GUIDE.md#kael-no-sandbox) requer revisão artística e técnica antes de qualquer incorporação.
+
+Reutilizar um único `Sandbox.rbxlx` local fora do repositório para os ensaios. Preservar as evidências históricas e os editáveis. Conferir o arquivo ativo e desmarcar **Upload to Roblox** em cada importação. A existência do Sandbox não autoriza publicar, enviar assets ou substituir modelos no jogo principal.
 
 ## Propostas e parâmetros provisórios
 

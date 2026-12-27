@@ -10,6 +10,10 @@ Os heróis seguem proporções estilizadas do Roblox. Mesmo quando compartilham 
 
 Na exploração, cenários low-poly estilizados destacam pontos de interesse e ajudam a identificar rotas. O HUD minimalista preserva a visão do mundo. Menus de fantasia organizam as informações para computador e dispositivos móveis. O [guia artístico](ART_GUIDE.md) registra a direção aprovada e as especificações ainda abertas. Os modelos e as interfaces locais permanecem provisórios.
 
+### Kael no estudo visual
+
+O conceito aprovado para `hero_001` é um jovem espadachim aventureiro, confiante e enérgico, com influência oriental discreta. A espada de uma mão faz parte de sua identidade individual. Não impõe arma aos demais atacantes. O piloto da [08.5D.3](ART_GUIDE.md#kael-no-sandbox) permanece externo ao jogo. A animação responde ao combate do servidor e não define alcance, instante do dano ou cadência. A subclasse de Kael continua em aberto.
+
 ## Ciclo implementado
 
 Escolha um inicial uma vez por perfil e equipe uma instância. Ela acompanha o avatar. Na arena, selecione um alvo manualmente. O herói se aproxima e ataca automaticamente até o fim do confronto ou cancelamento. A participação pode render XP individual e ouro ao dono. No Studio, troque ouro por tickets, invoque outra cópia ou cumpra a missão de teste. Novas aquisições entram desequipadas. A equipe comporta uma vaga.
