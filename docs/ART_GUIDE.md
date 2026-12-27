@@ -33,7 +33,8 @@ Use menus inspirados em RPGs modernos de fantasia, com hierarquia de informaçõ
 ## Especificações e validações pendentes
 
 - **08.5D.2** — Aprovada com ressalvas para experimentação local. Permanecem abertas a equivalência de materiais, a estabilidade como plataforma e a portabilidade externa.
-- **08.5D.3** — Conceito de Kael aprovado. O [piloto](#kael-no-sandbox) aguarda revisão artística e técnica.
+- **08.5D.3** — [Piloto](#kael-no-sandbox) aprovado com ressalvas técnicas. Aparência R2 aprovada em definitivo.
+- **08.5D.4** — [Kael R2 no projeto principal](#kael-r2-no-projeto-principal) em revisão local.
 - **Produção** — Orçamentos por categoria, desempenho em aparelhos físicos e disponibilidade das malhas em outros ambientes dependem de medições. O [roteiro](ROADMAP.md) registra o estado de cada subetapa.
 
 ## Procedimentos técnicos experimentais
@@ -111,7 +112,7 @@ Hipóteses a medir em novas amostras quando autorizadas — materiais reutilizá
 
 O jovem espadachim aventureiro usa casaco curto vermelho com transpasse, faixa, couro, ombreira única e espada de uma mão. A assimetria e os fechos sugerem a influência oriental. Preservar o rosto confiante, as mechas castanhas, a silhueta ágil, o vermelho, o corte da roupa e a espada. Proteções, adornos, tecidos, bainha, acabamento da espada, efeitos e movimentos admitem variações futuras sujeitas a aprovação.
 
-Reutilize apenas o `Sandbox.rbxlx` externo de `Lost Heroes Training - Art Pipeline Test`. Preserve os experimentos anteriores. Confirme a experiência ativa e a opção de upload desmarcada antes de importar. Mantenha fontes e evidências em `Heroes/Kael/` com Blender, Exports, Textures, Animations, Screenshots e Reports. Preserve o jogo principal até autorização específica.
+Os experimentos da 08.5D.3 ficam em `Lost Heroes Training - Art Pipeline Test/Heroes/Kael/`, junto ao projeto externo `Sandbox.rbxlx`. Preserve esses originais. Confira a experiência ativa e a opção de upload desmarcada antes de importar. A tabela registra o piloto inicial, anterior aos dois acabamentos.
 
 | Ensaio local | Evidência da 08.5D.3 |
 |---|---|
@@ -122,3 +123,15 @@ Reutilize apenas o `Sandbox.rbxlx` externo de `Lost Heroes Training - Art Pipeli
 | Compatibilidade | Em Play, o piloto contornou obstáculo, atacou, recebeu dano, caiu, retornou e foi desequipado. A adaptação ficou no modelo e no cliente do Sandbox. As regras do servidor permaneceram intactas |
 
 O atlas preservou a leitura cromática local. Aço e couro são indicados por cor e geometria. Não há validação de equivalência PBR, importação direta de animações, portabilidade externa ou desempenho em produção. A escolha de articulações rígidas reaproveita o R6 e mantém a espada independente. Malhas deformáveis exigiriam outro ensaio.
+
+## Kael R2 no projeto principal
+
+| Revisão | Triângulos | Malhas | Acabamento |
+|---|---:|---:|---|
+| Piloto | 5.964 | 11 | Rosto em camadas, peça facial independente e dez soldas |
+| R1 | 5.436 | 10 | Detalhes planos e olhos projetados no atlas da cabeça. Bainha octogonal contínua eliminou discos coplanares. Pose de impacto sustentada por 65 ms |
+| R2 aprovada | 5.460 | 10 | Cobertura elevada na coroa e dois preenchimentos internos nas têmporas. Mantidos os 684 vértices das 38 mechas. Cabelo passou de 1.336 para 1.360 triângulos |
+
+A R2 usa um material e um atlas de 512 × 512. São medições deste herói. Orçar cada personagem segundo sua função e as medições em cena. Conservar expressão, cabelo, ombreira, roupas, proporções, arma e bainha da [fonte editável](../assets/animations/heroes/kael/README.md).
+
+Na 08.5D.4, o Studio reabriu o projeto principal com dez MeshParts distintas, nove soldas e sete Motor6D, incluindo Grip. Dimensões em repouso de 4,029 × 5,477 × 3,737 studs. O Play local mostrou textura, articulações e os sete movimentos. Em quatro impactos contra o Colosso, o ombro direito chegou a menos de 16° da pose de contato em 0–16 ms a partir da queda de HP observada no cliente. A medição local não cobre latência multiplayer. Consulte as [limitações](KNOWN_ISSUES.md).

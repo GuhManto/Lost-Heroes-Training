@@ -8,11 +8,11 @@ RPG 3D de exploração livre e identidade própria. O jogador conduz o avatar, e
 
 Os heróis seguem proporções estilizadas do Roblox. Mesmo quando compartilham classe, subclasse, elemento e raridade, podem ter silhuetas, roupas, armas e paletas distintas. A aparência de um herói comum deve ser interessante desde o início. A evolução visual preserva os traços que permitem reconhecê-lo. Essa orientação artística não define novas regras de progressão nem vincula mudanças de aparência ao nível ou ao XP.
 
-Na exploração, cenários low-poly estilizados destacam pontos de interesse e ajudam a identificar rotas. O HUD minimalista preserva a visão do mundo. Menus de fantasia organizam as informações para computador e dispositivos móveis. O [guia artístico](ART_GUIDE.md) registra a direção aprovada e as especificações ainda abertas. Os modelos e as interfaces locais permanecem provisórios.
+Na exploração, cenários low-poly estilizados destacam pontos de interesse e ajudam a identificar rotas. O HUD minimalista preserva a visão do mundo. Menus de fantasia organizam as informações para computador e dispositivos móveis. O [guia artístico](ART_GUIDE.md) registra a direção aprovada e as especificações ainda abertas. As interfaces locais e os modelos dos demais heróis permanecem provisórios.
 
-### Kael no estudo visual
+### Kael R2
 
-O conceito aprovado para `hero_001` é um jovem espadachim aventureiro, confiante e enérgico, com influência oriental discreta. A espada de uma mão faz parte de sua identidade individual. Não impõe arma aos demais atacantes. O piloto da [08.5D.3](ART_GUIDE.md#kael-no-sandbox) permanece externo ao jogo. A animação responde ao combate do servidor e não define alcance, instante do dano ou cadência. A subclasse de Kael continua em aberto.
+O visual aprovado para `hero_001` é um jovem espadachim aventureiro, confiante e enérgico, com influência oriental discreta. A espada de uma mão é uma escolha individual. Os demais atacantes podem usar armas diferentes. O projeto local usa a [R2](ART_GUIDE.md#kael-r2-no-projeto-principal). As poses acompanham o combate do servidor sem definir alcance, instante do dano ou cadência. Subclasse e raridade de Kael continuam em aberto.
 
 ## Ciclo implementado
 
@@ -64,7 +64,7 @@ Por vida do inimigo, cada herói que atinge `ceil(0,05 × vida máxima)` de dano
 
 Ouro inicial zero. No Studio, perfis novos recebem dez tickets e a troca custa 100 de ouro por ticket. Uma invocação no Chamado elemental gasta um ticket. O servidor sorteia entre elegíveis com probabilidade igual ao peso dividido pela soma. Com quatro pesos de 100, cada inicial tem 25%. Cópias têm IDs e progresso distintos.
 
-Na Patrulha da arena, três vitórias válidas contra Saqueadores concedem uma única vez o Eco de Toren. Esse protótipo exclusivo de missão fica fora do Summon. A missão, os nomes, modelos, taxas, limites e balanceamento são provisórios.
+Na Patrulha da arena, três vitórias válidas contra Saqueadores concedem uma única vez o Eco de Toren. Esse protótipo exclusivo de missão fica fora do Summon. A missão, o modelo do Eco, os nomes, taxas, limites e balanceamento são provisórios.
 
 ## Futuro
 

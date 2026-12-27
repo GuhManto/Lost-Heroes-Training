@@ -22,6 +22,13 @@ O Prisma da Maré teve 844 vértices, 1.504 triângulos, oito objetos de malha, 
 ## Verificações incorporadas na 08.5D.2
 Consulte o [guia artístico](../../../docs/ART_GUIDE.md). Confira Upload to Roblox por arquivo, inclusive em filas. Para cores de vértice, confirme COLOR_0 e Ignore Vertex Colors desmarcado. Para PBR, verifique UVs, imagens, mapas e aparência após reabertura. Compare IDs ao reabrir a mesma experiência. Ao reimportar, compare nomes, geometria e aparência, pois os IDs podem mudar. Em quedas, descarte sobreposição inicial e registre contatos, velocidade e trajetória até o repouso.
 
+## Acabamento de heróis
+- Preserve a identidade individual, os editáveis, o atlas e as definições de poses por revisão. Confira dependências empacotadas e hashes. Consulte a [reconstrução de Kael R2](../../../assets/animations/heroes/kael/README.md).
+- Prefira textura para detalhes faciais planos. Antes de aumentar a resolução, revise UVs e compare expressão, contornos e olhos de frente, de perfil e em três quartos.
+- Inspecione todos os ângulos, incluindo topo, nuca, costas e têmporas. Procure exposição indevida do couro cabeludo entre mechas. Ajuste a cobertura interna preservando o desenho e a silhueta.
+- Inspecione normais, faces abertas, superfícies coplanares e ornamentos sobrepostos. Confira interseções, fixações e leitura da silhueta ao longo dos movimentos e transições no Blender e em Play.
+- Os 5.460 triângulos, dez MeshParts e atlas de 512 × 512 descrevem Kael R2. Defina o orçamento de cada personagem conforme sua finalidade e testes de carga.
+
 ## Restrições
 Não utilize serviços pagos ou assets externos, publique ou envie assets permanentemente sem aprovação. Não sobrescreva fontes. Não trate um ID numérico local como comprovação de disponibilidade em outra máquina.
 

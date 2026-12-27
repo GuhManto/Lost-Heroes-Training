@@ -17,4 +17,5 @@ A versão local inclui escolha inicial, coleção, equipe, companheiros físicos
 - [Arquitetura](docs/ARCHITECTURE.md), [testes](tests/README.md) e [pendências](docs/KNOWN_ISSUES.md) orientam manutenção e validação.
 - [Roteiro](docs/ROADMAP.md) registra o estado das etapas.
 - [Guia artístico](docs/ART_GUIDE.md) orienta [originais](assets/blender/README.md), [exportações](assets/exports/README.md) e [texturas](assets/textures/README.md).
+- [Kael R2](assets/animations/heroes/kael/README.md) reúne os caminhos da fonte, do atlas e das poses e explica como reconstruir o herói. As referências visuais foram verificadas localmente. Confira a disponibilidade das malhas e da textura ao trocar de máquina.
 - As integrações MCP de Roblox Studio, Blender e Context7 apoiam desenvolvimento, arte e consulta técnica.

@@ -23,7 +23,11 @@ O responsável aprovou as diretrizes gerais antes registradas como pendentes. O 
 
 O responsável aprovou a 08.5D.2 com ressalvas para produção artística experimental local. Os resultados do Prisma da Maré valem para aquela amostra estática. Materiais, colisões e portabilidade exigem verificação por aplicação.
 
-A autorização específica para modelar Kael substitui a espera pelo desenho definitivo. O conceito aprovado é um jovem espadachim aventureiro com influência oriental discreta. O [candidato](ART_GUIDE.md#kael-no-sandbox) requer revisão artística e técnica antes de qualquer incorporação.
+O conceito aprovado é um jovem espadachim aventureiro com influência oriental discreta. O responsável aprovou a 08.5D.3 com ressalvas técnicas e aprovou definitivamente o acabamento R2 de Kael, incluindo olhos, bainha e cabelo.
+
+## Incorporação local de Kael na 08.5D.4
+
+Substituir somente a representação provisória de `hero_001` pela [R2 aprovada](ART_GUIDE.md#kael-r2-no-projeto-principal). Manter rig R6, sete movimentos locais por Motor6D, inventário, atributos, esquema 4 e combate do servidor. O tratamento de poses é específico de Kael. Preservar as fontes editáveis e os dados de reconstrução no repositório. A integração aguarda revisão. Publicação, distribuição permanente e início da 09A continuam sem autorização.
 
 Reutilizar um único `Sandbox.rbxlx` local fora do repositório para os ensaios. Preservar as evidências históricas e os editáveis. Conferir o arquivo ativo e desmarcar **Upload to Roblox** em cada importação. A existência do Sandbox não autoriza publicar, enviar assets ou substituir modelos no jogo principal.
 

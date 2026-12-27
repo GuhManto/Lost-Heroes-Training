@@ -1,6 +1,6 @@
 # Arquitetura local
 
-Inventário extraído de [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na Etapa 08.5C. Os caminhos são da árvore do Studio. Há 39 componentes de código. HeroServer é Script. HeroController, HeroGait e CombatController são LocalScripts. Os outros 35 são ModuleScripts.
+Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na Etapa 08.5D.4. Os caminhos são da árvore do Studio. Há 40 componentes de código. HeroServer é Script. HeroController, HeroGait e CombatController são LocalScripts. Os outros 36 são ModuleScripts.
 
 StarterGui/HeroUI hospeda a interface. ServerStorage contém HeroModels e EnemyModels. Workspace contém Baseplate, SpawnLocation e PvETestArea. ActiveHeroes e Enemies são coleções de execução no Workspace. O avatar permanece independente do acompanhante.
 
@@ -10,7 +10,8 @@ StarterGui/HeroUI hospeda a interface. ServerStorage contém HeroModels e EnemyM
 
 - `HeroCards` — Cartões de escolha e inventário.
 - `HeroController` — Coordenação da interface, perfil, equipe e notificações de XP.
-- `HeroGait` — Animação procedural de marcha.
+- `HeroGait` — Registra e libera os modelos em ActiveHeroes e Enemies. Em PreSimulation, usa KaelPose para hero_001 com rig compatível em ActiveHeroes a menos de 100 studs da câmera. Mantém a marcha procedural de Néria, Toren, Zira e inimigos.
+- `KaelPose` — Aplica sete movimentos locais em Motor6D.Transform. Lê velocidade, State, HP e LastStrike replicados. O contato começa na fase de 0,32 s de Attack, com sustentação de 65 ms. A antecipação usa a cadência base apenas para apresentação. O servidor continua decidindo alvos, dano, frequência e recompensas.
 - `CombatController` — Entrada do jogador para seleção e cancelamento de alvo.
 - `AcquisitionPanel` — Apresentação de invocação e missão.
 - `EconomyController` — Apresentação de saldos e confirmação de troca.
