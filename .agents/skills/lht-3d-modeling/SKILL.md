@@ -39,3 +39,6 @@ Não utilize serviços pagos ou assets externos, publique ou envie assets perman
 
 ## Validação e entrega
 Informe caminhos, tamanhos, configurações, estatísticas por malha e conjunto, orçamento versus medição, capturas comparáveis, correções, colisões, lacunas e estado das cenas. Distinga exportado, importado localmente e verificado em outro ambiente.
+
+## Kits de ambiente
+Teste uma amostra de arquitetura, copa, pedra, vegetação e acessório no Sandbox existente antes de multiplicar variantes. Exporte somente a cena pretendida. Confira a lista de nós no GLB para detectar objetos da cena de trabalho. Faça uma prova de eixo com uma fachada assimétrica e outra com um objeto vertical. Separe rotação da malha e orientação do colisor. Registre centro, dimensões, orçamento por família e multiplicidade no mapa. Reabra o .blend em processo limpo e confirme cena ativa, objetos e dependências. A gravação como biblioteca pode abrir uma cena vazia mesmo com os objetos presentes.

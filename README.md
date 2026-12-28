@@ -1,6 +1,6 @@
 # Lost Heroes Training
 
-RPG 3D em desenvolvimento local no Roblox. O jogador controla seu avatar, reúne heróis perdidos e treina cada cópia individualmente. O primeiro [blockout explorável](docs/WORLD_09A.md) conecta uma vila segura à floresta. Os nomes, volumes e a aparência das regiões são provisórios.
+RPG 3D em desenvolvimento local no Roblox. O jogador controla seu avatar, reúne heróis perdidos e treina cada cópia individualmente. A [vila e a floresta](docs/WORLD_09A.md) mantêm o traçado aprovado da 09A. O primeiro passe artístico usa o [kit modular Vale](assets/blender/world/README.md) e aguarda revisão. Confira malhas e atlas ao mudar de máquina.
 
 A versão local inclui escolha inicial, coleção, equipe, companheiros físicos, progressão, passivas, ouro e protótipos de invocação e missão. Consulte o [roteiro](docs/ROADMAP.md) para acompanhar as aprovações e as etapas ainda bloqueadas.
 

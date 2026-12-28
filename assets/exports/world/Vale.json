@@ -1,0 +1,762 @@
+{
+  "Hearth": {
+    "family": "village",
+    "vertices": 2572,
+    "triangles": 4172,
+    "center": [
+      0.02947,
+      0.0,
+      9.8339
+    ],
+    "size": [
+      24.54774,
+      20.8,
+      19.7822
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Linden": {
+    "family": "nature",
+    "vertices": 568,
+    "triangles": 992,
+    "center": [
+      0.67256,
+      -0.69304,
+      10.51338
+    ],
+    "size": [
+      15.26868,
+      14.67197,
+      21.88283
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Shale": {
+    "family": "nature",
+    "vertices": 156,
+    "triangles": 288,
+    "center": [
+      0.43111,
+      -0.77409,
+      1.28667
+    ],
+    "size": [
+      8.58192,
+      8.83398,
+      5.13973
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Bloom": {
+    "family": "nature",
+    "vertices": 528,
+    "triangles": 828,
+    "center": [
+      0.53332,
+      0.05642,
+      0.84228
+    ],
+    "size": [
+      4.92822,
+      3.86848,
+      2.79544
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Cask": {
+    "family": "props",
+    "vertices": 156,
+    "triangles": 280,
+    "center": [
+      0.0,
+      0.0,
+      1.5325
+    ],
+    "size": [
+      2.74323,
+      2.74323,
+      3.065
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Gable": {
+    "family": "village",
+    "vertices": 2652,
+    "triangles": 4292,
+    "center": [
+      -0.02912,
+      0.0,
+      11.32787
+    ],
+    "size": [
+      24.58544,
+      20.8,
+      22.79426
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Smithy": {
+    "family": "village",
+    "vertices": 2612,
+    "triangles": 4240,
+    "center": [
+      0.0,
+      -0.52605,
+      8.62962
+    ],
+    "size": [
+      24.48608,
+      21.85209,
+      17.39077
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Lodge": {
+    "family": "village",
+    "vertices": 2652,
+    "triangles": 4292,
+    "center": [
+      0.0588,
+      0.0,
+      10.33278
+    ],
+    "size": [
+      24.5513,
+      20.8,
+      20.78445
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Fir": {
+    "family": "nature",
+    "vertices": 568,
+    "triangles": 992,
+    "center": [
+      -0.50518,
+      0.33147,
+      13.47865
+    ],
+    "size": [
+      14.37293,
+      12.67616,
+      27.63312
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Birch": {
+    "family": "nature",
+    "vertices": 568,
+    "triangles": 992,
+    "center": [
+      2.55615,
+      -0.4841,
+      9.97857
+    ],
+    "size": [
+      15.79271,
+      13.56418,
+      20.88932
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Elder": {
+    "family": "nature",
+    "vertices": 816,
+    "triangles": 1432,
+    "center": [
+      -0.64344,
+      -0.48745,
+      10.28826
+    ],
+    "size": [
+      19.22149,
+      18.85962,
+      21.51559
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Ochre": {
+    "family": "nature",
+    "vertices": 84,
+    "triangles": 156,
+    "center": [
+      0.19071,
+      0.58347,
+      1.91429
+    ],
+    "size": [
+      11.63036,
+      7.65569,
+      7.67168
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Ridge": {
+    "family": "nature",
+    "vertices": 260,
+    "triangles": 480,
+    "center": [
+      -0.13185,
+      -0.00428,
+      2.90794
+    ],
+    "size": [
+      10.32863,
+      8.62987,
+      11.48673
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Fern": {
+    "family": "nature",
+    "vertices": 480,
+    "triangles": 640,
+    "center": [
+      0.24014,
+      0.22906,
+      0.71415
+    ],
+    "size": [
+      4.02728,
+      2.87424,
+      1.72399
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Caps": {
+    "family": "nature",
+    "vertices": 220,
+    "triangles": 368,
+    "center": [
+      -0.01062,
+      -0.11027,
+      0.69758
+    ],
+    "size": [
+      5.43777,
+      3.01002,
+      1.87717
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Grass": {
+    "family": "nature",
+    "vertices": 72,
+    "triangles": 96,
+    "center": [
+      0.21596,
+      -0.10626,
+      0.58219
+    ],
+    "size": [
+      4.39195,
+      3.2282,
+      1.66374
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Pebbles": {
+    "family": "nature",
+    "vertices": 180,
+    "triangles": 324,
+    "center": [
+      0.12922,
+      0.1474,
+      0.01427
+    ],
+    "size": [
+      6.50634,
+      2.89141,
+      0.69987
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Log": {
+    "family": "forest",
+    "vertices": 192,
+    "triangles": 344,
+    "center": [
+      0.02382,
+      -0.01182,
+      1.53783
+    ],
+    "size": [
+      8.09396,
+      2.49419,
+      3.47067
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Stump": {
+    "family": "forest",
+    "vertices": 138,
+    "triangles": 240,
+    "center": [
+      -0.013,
+      -0.013,
+      1.108
+    ],
+    "size": [
+      4.28252,
+      4.28252,
+      2.816
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Piazza": {
+    "family": "village",
+    "vertices": 2760,
+    "triangles": 4140,
+    "center": [
+      0.01715,
+      0.0,
+      0.078
+    ],
+    "size": [
+      48.6856,
+      48.70409,
+      0.17
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Spring": {
+    "family": "village",
+    "vertices": 1012,
+    "triangles": 1720,
+    "center": [
+      0.0,
+      0.0,
+      4.45
+    ],
+    "size": [
+      14.0,
+      14.0,
+      8.9
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Orrery": {
+    "family": "village",
+    "vertices": 1240,
+    "triangles": 1992,
+    "center": [
+      0.0,
+      0.0,
+      8.0
+    ],
+    "size": [
+      22.95475,
+      22.95475,
+      16.0
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Produce": {
+    "family": "village",
+    "vertices": 1880,
+    "triangles": 3112,
+    "center": [
+      0.0,
+      0.0,
+      5.16864
+    ],
+    "size": [
+      17.47,
+      11.84,
+      10.33728
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Bridge": {
+    "family": "architecture",
+    "vertices": 1360,
+    "triangles": 2288,
+    "center": [
+      0.0,
+      0.0,
+      1.28
+    ],
+    "size": [
+      25.14,
+      32.4,
+      7.36
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Relic": {
+    "family": "forest",
+    "vertices": 372,
+    "triangles": 664,
+    "center": [
+      0.0,
+      0.0,
+      5.42483
+    ],
+    "size": [
+      6.0,
+      6.0,
+      10.84965
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Rampart": {
+    "family": "forest",
+    "vertices": 368,
+    "triangles": 612,
+    "center": [
+      0.58895,
+      0.04759,
+      4.0487
+    ],
+    "size": [
+      17.67478,
+      4.28552,
+      8.1774
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Steps": {
+    "family": "forest",
+    "vertices": 128,
+    "triangles": 192,
+    "center": [
+      0.0,
+      2.16,
+      1.0525
+    ],
+    "size": [
+      11.97,
+      5.74,
+      2.215
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Vein": {
+    "family": "forest",
+    "vertices": 180,
+    "triangles": 300,
+    "center": [
+      -0.434,
+      -0.09464,
+      3.23744
+    ],
+    "size": [
+      4.15313,
+      3.21097,
+      6.81488
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Archivolt": {
+    "family": "architecture",
+    "vertices": 316,
+    "triangles": 480,
+    "center": [
+      0.0,
+      -0.58796,
+      5.3495
+    ],
+    "size": [
+      21.3399,
+      5.87593,
+      10.651
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Seal": {
+    "family": "architecture",
+    "vertices": 1152,
+    "triangles": 1892,
+    "center": [
+      0.0,
+      -0.78268,
+      -0.1625
+    ],
+    "size": [
+      21.3399,
+      6.26536,
+      21.675
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Crossing": {
+    "family": "architecture",
+    "vertices": 528,
+    "triangles": 832,
+    "center": [
+      0.0,
+      0.0,
+      8.5425
+    ],
+    "size": [
+      34.0,
+      6.0,
+      17.085
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Seat": {
+    "family": "props",
+    "vertices": 104,
+    "triangles": 156,
+    "center": [
+      0.0,
+      0.25886,
+      1.77543
+    ],
+    "size": [
+      6.0,
+      3.03772,
+      3.55086
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Plaque": {
+    "family": "props",
+    "vertices": 104,
+    "triangles": 172,
+    "center": [
+      0.0,
+      0.0,
+      3.585
+    ],
+    "size": [
+      12.75,
+      1.08,
+      7.53
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Pennon": {
+    "family": "props",
+    "vertices": 104,
+    "triangles": 164,
+    "center": [
+      1.795,
+      0.0,
+      6.625
+    ],
+    "size": [
+      4.81,
+      1.22,
+      13.25
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Lamp": {
+    "family": "props",
+    "vertices": 168,
+    "triangles": 288,
+    "center": [
+      0.0,
+      0.0,
+      6.015
+    ],
+    "size": [
+      2.64664,
+      2.64664,
+      12.03
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Case": {
+    "family": "props",
+    "vertices": 88,
+    "triangles": 132,
+    "center": [
+      0.0,
+      0.0,
+      1.5
+    ],
+    "size": [
+      3.1,
+      3.53461,
+      3.0
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Fence": {
+    "family": "props",
+    "vertices": 80,
+    "triangles": 136,
+    "center": [
+      0.0,
+      0.0,
+      2.27
+    ],
+    "size": [
+      9.22,
+      1.22,
+      4.54
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Arms": {
+    "family": "props",
+    "vertices": 208,
+    "triangles": 344,
+    "center": [
+      0.0,
+      -0.13238,
+      4.345
+    ],
+    "size": [
+      9.22,
+      1.48477,
+      8.69
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Archery": {
+    "family": "props",
+    "vertices": 400,
+    "triangles": 736,
+    "center": [
+      0.0,
+      -0.055,
+      2.73
+    ],
+    "size": [
+      9.22,
+      1.33,
+      5.46
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  },
+  "Verge": {
+    "family": "nature",
+    "vertices": 720,
+    "triangles": 1296,
+    "center": [
+      -0.0778,
+      -0.04079,
+      0.01501
+    ],
+    "size": [
+      12.28822,
+      11.39962,
+      0.1316
+    ],
+    "material": "Vale",
+    "atlas": "Vale.png",
+    "meshParts": 1,
+    "collide": false
+  }
+}

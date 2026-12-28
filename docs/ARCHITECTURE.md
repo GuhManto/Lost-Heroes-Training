@@ -1,6 +1,8 @@
 # Arquitetura local
 
-Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na Etapa 09A. Os caminhos são da árvore do Studio. Há 40 componentes de código. HeroServer é Script. HeroController, HeroGait e CombatController são LocalScripts. Os outros 36 são ModuleScripts.
+Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na Etapa 09A.1. Os caminhos são da árvore do Studio. Há 40 componentes de código. HeroServer é Script. HeroController, HeroGait e CombatController são LocalScripts. Os outros 36 são ModuleScripts.
+
+O [kit Vale](../assets/blender/world/README.md) está montado diretamente sob World nas regiões, marcos, vegetação, caminhos, perímetro e travessia da 09A. As 1.515 MeshParts são visuais ancorados. Os 442 colisores originais continuam responsáveis pela física. Painéis preservam SurfaceGui. O GLB, a biblioteca de trabalho e o Python pertencem à produção artística. O jogo abre sem rodar gerador ou importar arquivos em Play. A 09A.1 mantém código, spawns e volumes de autorização do servidor.
 
 StarterGui/HeroUI hospeda a interface. ServerStorage contém HeroModels e EnemyModels. Workspace mantém SpawnLocation e Terrain. O [cenário estático](WORLD_09A.md) fica em World, com Regions, RiverCrossing e Perimeter. ActiveHeroes e Enemies continuam coleções de execução diretamente no Workspace. O avatar permanece independente do acompanhante.
 

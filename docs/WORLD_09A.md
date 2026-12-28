@@ -1,6 +1,6 @@
 # Fundação do mundo 3D · 09A
 
-O primeiro blockout funcional está em revisão. As regiões, seus nomes, a composição, a distribuição de encontros e a aparência das construções são provisórios. O [guia artístico](ART_GUIDE.md#referência-permanente-de-qualidade-ambiental) registra o padrão desejado para a produção futura. A 09B permanece bloqueada.
+O responsável aprovou o planejamento espacial, a organização e a estrutura funcional da 09A. A 09A.1 preserva essa planta e submete o [kit Vale](../assets/blender/world/README.md) à revisão artística e técnica. Nomes e arte permanecem provisórios. A 09B continua bloqueada. As seções da 09A documentam o ponto de partida. Os resultados da troca de visuais estão no fim deste documento.
 
 ![Planta em escala do blockout](WORLD_09A.svg)
 
@@ -101,7 +101,7 @@ Play no Studio com um jogador, MemoryAdapter e instrumentos temporários. Desloc
 
 Um ensaio de volumes carregou EnemyService em contexto separado do servidor e criou outra pasta Enemies temporária. A sessão foi encerrada. Repetidos os ensaios funcionais em sessão limpa com uma pasta e três inimigos. Output final sem erro de jogo observado. Consultas ao simulador produziram aviso de API temporária e o Studio registrou restauração da câmera.
 
-## Desempenho observado
+## Desempenho histórico da 09A
 
 World possui 1.557 descendentes, 1.410 peças físicas ancoradas, 442 com colisão e zero MeshParts de cenário. Há 95 árvores. As malhas dos personagens continuam fora do cenário estático. Qualidade automática, janela 819 × 450, 30 quadros de aquecimento e 90 medidos por vista, Stats e Scene Analysis. A amostra inicial foi feita antes de equipar. As vistas do mapa incluem o cliente com Kael. O consumo é total do processo observado e os ensaios ocorreram em sessões diferentes.
 
@@ -117,4 +117,57 @@ World possui 1.557 descendentes, 1.410 peças físicas ancoradas, 442 com colis�
 MicroProfiler com captura temporária em Play registrou 16,64 ms por intervalo em 59 intervalos. A composição varia por câmera, streaming e oclusão. Os valores incluem o restante da cena. Não houve medição isolada de GPU ou tempo exclusivo dos scripts. A entrada da floresta ficou legível na simulação de tela de iPhone 16 em retrato e paisagem. Simulação encerrada e configurações de qualidade conferidas.
 
 Aparelhos físicos, múltiplos jogadores, produção, persistência real, portabilidade de malhas e streaming sob pressão continuam pendentes. Ver [pendências](KNOWN_ISSUES.md) e [proposta de regressão](../tests/README.md).
+
+## Resultados da 09A.1
+
+A planta da 09A continua válida. A vila de 180 × 180, floresta de 300 × 300, ponte de 24 × 32 e extensão de 512 studs mantêm o traçado original. A montagem está no arquivo local. Nenhuma mudança de código. O XML preserva os 40 componentes de código, ServerStorage, ReplicatedStorage e StarterGui, além do tipo, nome, tamanho e transformação dos 442 colisores. As 95 árvores com tronco físico receberam novas copas e troncos. Outras 80 árvores visuais compõem as cristas. O [manifesto e os orçamentos](../assets/blender/world/README.md) detalham as famílias.
+
+| World | 09A | 09A.1 |
+|---|---:|---:|
+| Descendentes | 1557 | 2236 |
+| BaseParts | 1410 | 2089 |
+| BaseParts sem MeshParts | 1410 | 574 |
+| MeshParts | 0 | 1515 |
+| Colisores | 442 | 442 |
+| Peças soltas | 0 | 0 |
+
+### Verificação local
+
+| Ensaio | Resultado | Evidência e alcance |
+|---|---|---|
+| Importação | Aprovado localmente | Piloto de cinco peças no Sandbox e 40 peças no principal. Upload desmarcado nas duas operações. Atlas presente após reabrir. Nenhuma malha do kit com toque, colisão ou consulta |
+| Integridade do piso | Aprovado na amostra | 8.250 raios sem furos, 233 bases verificadas sem afastamento. O teste não cobre todo encontro entre malha e colisor |
+| Perfil, aquisição e inventário | Aprovado | Perfil v4, Kael R2, dez invocações, saldo zero e cópias dos quatro heróis. Recusas para escolha repetida, equipar duas vezes, instância alheia, token usado e saldo insuficiente |
+| Vila | Aprovado nas rotas | Spawn próximo de Z 41, circulação na praça, passagem por treino, invocação e missões. Banca conferida visualmente, sem interação comercial nova |
+| Obstáculo | Aprovado | Kael em Recovering contornou a casa até Z 39 e parou próximo a X −47 e Z 31 |
+| Travessia e retorno | Aprovado | Kael chegou à floresta e voltou à vila. Néria, Toren e Zira fizeram percursos individuais de ida, mudança de direção e volta |
+| Rotas alternativas | Aprovado por trechos | Subida a oeste até as ruínas e descida a leste entre vegetação e rochas. Reposicionamentos entre ensaios |
+| Navegação | Aprovado | Oito caminhos com sucesso. Casa 181 ms, ponte 99 ms, volta 67 ms, subida 99 ms, oeste 83 ms, leste 117 ms, reserva 84 ms, vila 99 ms. Uma tentativa por rota |
+| Formação | Aprovado em simulação | Três Kael temporários chegaram a X −5, 0 e 5, espaçamento mínimo de 5 studs. Uma vaga permanente |
+| Boneco | Aprovado | Seleção, aproximação, Attacking e HP de 100 para 46 |
+| Saqueador | Aprovado | Três vitórias legítimas, 20 de ouro e 25 XP por vitória. Nível 2, 25 XP, 60 de ouro e Eco de Toren |
+| Colosso | Aprovado na arena com colunas | Kael reduziu HP de 245 para 193, foi derrotado, recuperou 105 e voltou a Idle em 12,13 s. Zira também atacou. Sem encontro adicional em BrokenCourt |
+| Cancelamento | Aprovado no trajeto | Ao recuar até a ponte, Kael ficou Idle e o Saqueador voltou à origem com 40 HP estáveis. Nova tentativa recusada por distância. A recusa isolada não distingue território de distância |
+| Recuperação por afastamento | Parcial | Recuperação observada. Após reposicionar Zira à arena, uma tentativa precoce recebeu NoFighter. Depois de reequipar, o ataque foi aceito. Não isolada a causa do intervalo |
+| Desequipamento | Aprovado | Após corrigir a sonda que procurava Kael com Zira equipada e passar só o ID para Equip, equipe e pasta ativa ficaram vazias ao desequipar Zira |
+| Persistência e economia | Aprovado em memória | MemoryAdapter recarregou equipe, nível 2, XP 25, tickets, herói invocado e missão. Cinco ciclos de vitória com despacho repetido somaram 100 de ouro. Troca aceita uma vez e repetição recusada |
+| Subclasses e passivas | Parcial | Exercício isolado das 12 entradas e limpeza de efeitos. Não cobre todas as combinações em combate |
+| Streaming | Parcial | Habilitado. Cliente observou 2.236 descendentes de World na mata. Sem pressão de memória induzida |
+| Arte | Pendente | Revisão humana das silhuetas, bordas, placas, sombras, densidade e repetição de módulos |
+| Produção | Não executado | Celular físico, carga multiplayer, outro computador, DataStore real e publicação |
+
+### Desempenho comparativo da 09A.1
+
+Valores antes → depois, em sessões locais distintas. Mesmas seis câmeras, cliente 819 × 450, 30 quadros de aquecimento e 90 de amostra. Média e p95 do intervalo entre quadros, PhysicsStepTime médio, memória total observada pelo Stats e composição da cena pelo Scene Analysis. O panorama é uma vista oblíqua. Estes números incluem personagens e demais objetos da cena.
+
+| Vista | Média ms | p95 ms | Física ms | Memória MB | Triângulos | Chamadas |
+|---|---|---|---|---|---|---|
+| Praça | 16,68 → 16,68 | 17,77 → 17,72 | 0,161 → 0,697 | 2013 → 2511 | 33340 → 773421 | 22 → 132 |
+| Ponte | 16,66 → 16,66 | 18,03 → 18,12 | 0,089 → 0,413 | 2014 → 2513 | 12856 → 458088 | 9 → 37 |
+| Mata | 16,68 → 16,66 | 18,30 → 17,98 | 0,256 → 0,283 | 1808 → 2514 | 7476 → 259370 | 18 → 38 |
+| Panorama | 16,66 → 16,64 | 17,93 → 17,90 | 0,373 → 0,373 | 1808 → 2515 | 12288 → 416910 | 17 → 35 |
+| Ruínas | 16,68 → 16,67 | 17,83 → 17,90 | 0,302 → 0,330 | 1809 → 2516 | 4518 → 189198 | 11 → 27 |
+| Colosso | 16,85 → 16,67 | 18,15 → 17,86 | 0,383 → 0,252 | 1809 → 2516 | 3830 → 116680 | 13 → 30 |
+
+O intervalo médio próximo de 16,7 ms pode ocultar perda de margem de GPU. O aumento de memória observado entre sessões não isola o custo das malhas. Priorizar nova medição na praça, testar simplificação das bordas de trilha e vegetação distante e validar aparelhos móveis antes de aceitar o custo. A 09B continua bloqueada.
 

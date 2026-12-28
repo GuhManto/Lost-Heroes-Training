@@ -43,4 +43,8 @@ Uma versão independente em 2.5D é uma possibilidade futura. O projeto principa
 
 Uma vaga, teto de nível 30, taxas, probabilidades e balanceamento retratam a versão local. Eco de Toren e Patrulha da arena validam aquisição exclusiva. O Prisma da Maré é um estudo técnico.
 
+## 09A.1 · Primeiro passe ambiental
+
+O responsável aprovou a estrutura da 09A e autorizou substituir os volumes visuais por módulos originais no Blender, com detalhamento moderado. O Studio conserva montagem, superfícies funcionais, colisões, iluminação e regras. A aprovação da estrutura preserva a planta e deixa o acabamento do [kit Vale](../assets/blender/world/README.md) para revisão humana. A reserva permanece fechada. A decisão não autoriza a 09B.
+
 Ao registrar nova decisão, indique escopo, aprovação e o que ela substitui. Separe intenção de implementação e mantenha o [roteiro](ROADMAP.md) atualizado.

@@ -148,3 +148,11 @@ O atlas preservou a leitura cromática local. Aço e couro são indicados por co
 A R2 usa um material e um atlas de 512 × 512. São medições deste herói. Orçar cada personagem segundo sua função e as medições em cena. Conservar expressão, cabelo, ombreira, roupas, proporções, arma e bainha da [fonte editável](../assets/animations/heroes/kael/README.md).
 
 Na 08.5D.4, o Studio reabriu o projeto principal com dez MeshParts distintas, nove soldas e sete Motor6D, incluindo Grip. Dimensões em repouso de 4,029 × 5,477 × 3,737 studs. O Play local mostrou textura, articulações e os sete movimentos. Em quatro impactos contra o Colosso, o ombro direito chegou a menos de 16° da pose de contato em 0–16 ms a partir da queda de HP observada no cliente. A medição local não cobre latência multiplayer. Consulte as [limitações](KNOWN_ISSUES.md).
+
+## Primeiro passe artístico · 09A.1
+
+A estrutura da 09A foi aprovada. O [kit Vale](../assets/blender/world/README.md) é candidato à aprovação visual. O Blender é a ferramenta principal de produção dos módulos originais. O piloto com casa, árvore, rocha, flores e barril passou pelo Sandbox local antes da expansão. As referências em imagem não estavam acessíveis nesta execução. A comparação usou as descrições aprovadas deste guia e do pedido.
+
+Para o low-poly estilizado com detalhamento moderado, varie as inclinações dos telhados, as telhas, a madeira aparente, a direção dos galhos e a massa de folhagem. Concentre o detalhe na fonte, nos marcos, na banca, nas fachadas e nas bordas de caminhos. Preserve as linhas de circulação, as clareiras de combate e a leitura da ponte. A entrada da reserva continua fechada. A arte mantém nomes e formas provisórios.
+
+Este conjunto usa GLB com UVs por face e atlas de cores de 128 × 192 empacotado. A transferência local preservou o atlas. As variações de cor dispensaram PBR por objeto e um fluxo separado de cores de vértices. Grama, chão e água sólida usam materiais nativos. O rio usa Glass com refletância 0,12. A luz passou das 14h30 para 15h09, com ambiente RGB 105/99/116, exterior 123/126/144, luz superior 255/235/205, densidade 0,268 e névoa 1,08. Peças baixas de até 1,4 stud dispensam sombra no kit. Rever o custo do conjunto por vista no [relatório do mundo](WORLD_09A.md).
