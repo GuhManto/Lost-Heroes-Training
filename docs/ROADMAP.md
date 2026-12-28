@@ -27,7 +27,8 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 09B.2 | [Conteúdo de exploração](WORLD_09A.md) | Direção artística e layout geral aprovados |
 | 09B.2 R1 | Colisões, navegação e junção do portão | Correções principais aceitas nos cenários testados |
 | 09B.2 R2 | [Estabilização da aproximação](../tests/WORLD_09B2R2.md) | Validada localmente, aguardando revisão |
-| 09B.3 | [Consolidação técnica](CONSOLIDACAO_09B3.md) | Verificações locais executadas. Quatro clientes com ressalva. Dependências externas e revisão humana em aberto |
+| 09B.3 | [Consolidação técnica](CONSOLIDACAO_09B3.md) | Parcialmente aprovada pelo responsável |
+| 09B.3 R1 | [Resolução das pendências locais](CONSOLIDACAO_09B3_R1.md) | Quatro clientes e evicção verificados localmente. Aguardando revisão e [validações externas](VALIDACAO_EXTERNA.md) |
 | 09C.1 | Início da etapa seguinte | Bloqueada até revisão e autorização |
 | 09C | Dungeons e chefes | Bloqueada até autorização |
 | 10 | História e narrativa | Não iniciada |

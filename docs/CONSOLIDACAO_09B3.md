@@ -1,5 +1,7 @@
 # Consolidação técnica · 09B.3
 
+Revisão parcialmente aprovada. Consulte a [R1](CONSOLIDACAO_09B3_R1.md) para o novo teste de quatro clientes, a prova de descarregamento e as comparações de LOD. O [protocolo externo unificado](VALIDACAO_EXTERNA.md) atualiza as instruções de validação externa abaixo.
+
 Revisão local sobre `efd8b3a` (R1 e R2 no mesmo commit). Esta entrega mantém a 09C.1 bloqueada até revisão humana. Veja o [procedimento reproduzível](../tests/CONSOLIDACAO.md), a [lista histórica](KNOWN_ISSUES.md) e o [mundo](WORLD_09A.md). Este inventário atualiza os estados anteriores. Não há autorização de distribuição.
 
 ## Inventário por causa e critério de encerramento

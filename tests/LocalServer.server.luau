@@ -4,18 +4,49 @@ local players=game.Players
 assert(game.RunService:IsStudio() and require(game.ServerScriptService.Heroes.Persistence.DataConfig).StudioMode=="Memory")
 local n=svc:GetTestArgs()
 if type(n)~="number" then return end
+local started=os.clock()
+local function ms() return math.round((os.clock()-started)*1000) end
+local boot,arrival,fight={},{},{}
+local function sample(p)
+    local function pos(model)
+        local part=model and model.PrimaryPart
+        if not part then return "-" end
+        local v=part.Position
+        return string.format("%.1f,%.1f,%.1f",v.X,v.Y,v.Z)
+    end
+    local hero
+    local folder=workspace:FindFirstChild("ActiveHeroes")
+    if folder then
+        for _,m in folder:GetChildren() do
+            if m:GetAttribute("OwnerUserId")==p.UserId then hero=m break end
+        end
+    end
+    local enemies=workspace:FindFirstChild("Enemies")
+    local target=enemies and enemies:FindFirstChild("Raider")
+    return {player=pos(p.Character),hero=pos(hero),state=hero and hero:GetAttribute("State") or "-",
+        enemy=pos(target),targeted=p:GetAttribute("CombatTarget")~=nil,
+        memoryMB=math.round(game.Stats:GetTotalMemoryUsageMb()),
+        world=#workspace.World:GetDescendants(),loaded=game:IsLoaded(),streaming=workspace.StreamingEnabled}
+end
+
 local sent=false
 local function finish(v)
  if sent then return end
  sent=true
  svc:EndTest(game.HttpService:JSONEncode(v))
 end
-task.delay(250,function() finish({error="timeout",players=#players:GetPlayers()}) end)
+task.delay(360,function() finish({error="timeout",players=#players:GetPlayers()}) end)
 local report=Instance.new("RemoteEvent")
 report.Name="QAReport"
 local rows,ready={},{}
 local positions={}
 report.OnServerEvent:Connect(function(p,k,v)
+ if k=="boot" then boot[p]=ms() return end
+ if k=="fight" then fight[p]=sample(p) return end
+ if k=="position" then
+    arrival[p]=sample(p)
+    arrival[p].pingMs=math.round(p:GetNetworkPing()*1000)
+ end
  if k=="ready" then ready[p]=v elseif k=="position" then positions[p]=v else rows[p]=v end
 end)
 report.Parent=game.ReplicatedStorage
@@ -24,7 +55,15 @@ local function waitUntil(fn,limit)
  local start=os.clock()
  repeat task.wait(.2) until fn() or os.clock()-start>limit
 end
-waitUntil(function() return #players:GetPlayers()>=n end,92)
+-- Iniciar com um cliente. As entradas graduais evitam picos de inicialização.
+for i=1,n do
+    waitUntil(function() return count(boot)>=i end,60)
+    if count(boot)<i then finish({error="boot",joined=#players:GetPlayers(),loaded=count(boot)}) return end
+    if i<n and #players:GetPlayers()==i then
+        task.wait(2)
+        svc:AddPlayers(1)
+    end
+end
 local all=players:GetPlayers()
 local enemy=workspace.Enemies:WaitForChild('Raider'):GetAttribute('EnemyId')
 for i,p in all do p:SetAttribute('QAEnemy',enemy) p:SetAttribute("QAIndex",i) end
@@ -59,6 +98,9 @@ for i,p in all do
  local row=rows[p] or {missing=true}
  row.owned=owned(p)
  row.position=positions[p]
+ row.bootMs=boot[p]
+ row.server=arrival[p]
+ row.battle=fight[p]
  if not row.unique or ready[p]==ready[all[i%#all+1]] then result.isolation=false end
  table.insert(result.details,row)
 end
@@ -74,4 +116,5 @@ if all[1] then
  result.orphans=owned(all[1])
  result.remaining=#heroes:GetChildren()
 end
+result.elapsedMs=ms()
 finish(result)

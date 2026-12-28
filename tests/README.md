@@ -1,5 +1,7 @@
 # Testes
 
+A [revisão 09B.3 R1](../docs/CONSOLIDACAO_09B3_R1.md) acrescenta as rotinas de streaming e LOD. Para multiplayer, use o [comando com entrada escalonada](CONSOLIDACAO.md). Não instale instrumentos na execução normal.
+
 Comece pela [suíte de consolidação 09B.3](CONSOLIDACAO.md). Os arquivos de teste ficam fora do DataModel salvo.
 
 ## Aproximação oeste · 09B.2 R2

@@ -1,5 +1,11 @@
 # Pendências conhecidas
 
+## Atualização · 09B.3 R1
+
+A [rodada instrumentada](CONSOLIDACAO_09B3_R1.md) passou com quatro clientes de Studio em entrada escalonada. A ocorrência anterior de C4 não foi reproduzida e sua causa segue indeterminada. A disponibilidade do inimigo e a distância do acompanhante passaram a ser observadas juntas. Houve duas remoções e dois retornos reais da praça com raio de teste reduzido. O raio original foi restaurado. O LOD geométrico reduziu triângulos, com mais chamadas e sem melhora uniforme de tempo de quadro. Mantida a fidelidade automática.
+
+Oito clientes locais exigem mais memória. O [protocolo externo único](VALIDACAO_EXTERNA.md) reúne as pendências de distribuição, persistência real, dispositivos, multiplayer privado e streaming. Os registros abaixo descrevem o histórico.
+
 ## Situação atual · 09B.3
 
 O [inventário consolidado](CONSOLIDACAO_09B3.md) atualiza os registros históricos abaixo. Houve validação real com dois clientes locais. Quatro clientes concluíram a rodada com uma falha de observação na chegada à floresta. A medição gráfica foi repetida em quatro vistas. A versão atual tem 1.078 sólidos. A aprovação artística da 09A.1 R1 permanece válida. Os ensaios físicos, de cache frio e de armazenamento real dependem dos protocolos documentados.
