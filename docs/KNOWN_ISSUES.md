@@ -1,5 +1,11 @@
 # Pendências conhecidas
 
+## Conteúdo da floresta · 09B.2
+
+- Repetir as três vistas com qualidade fixa e carregamento estabilizado, incluindo uma vista desobstruída do mirante. A [amostra de Play](WORLD_09A.md) não isola custo de GPU ou de streaming.
+- Avaliar em celular físico e com vários acompanhantes simultâneos quando houver autorização para essa capacidade. Verificar em outra máquina a disponibilidade das referências locais do kit Vale.
+- A navegação sem saltos foi testada em seis trajetos. Conferir folgas periféricas em futuras mudanças de escala ou formação. A proposta de encontros repetidos em [arquitetura](ARCHITECTURE.md) segue sem implementação.
+
 ## Exploração · 09B.1
 
 - Validar saída e isolamento com dois clientes reais no mesmo servidor. A simulação usou duas instâncias e um sinal local. O segundo Play confirmou o reinício da sessão.

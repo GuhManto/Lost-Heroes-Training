@@ -1,6 +1,42 @@
 # Fundação do mundo 3D · 09A
 
-O responsável aprovou a 09A completa para desenvolvimento local, incluindo o [kit Vale](../assets/blender/world/README.md), a R1 e o encerramento técnico. Os bloqueios citados nos relatórios históricos foram superados apenas para a 09B.1. A 09B.2 permanece bloqueada.
+O responsável aprovou a 09A completa para desenvolvimento local, incluindo o [kit Vale](../assets/blender/world/README.md), a R1 e o encerramento técnico. A 09B.2 está em revisão. A 09C permanece bloqueada.
+
+## Conteúdo de exploração · 09B.2
+
+A 09B.1 foi aprovada para desenvolvimento local com ressalvas. A [planta](WORLD_09A.svg) indica dois desvios na Floresta dos Ecos e o acampamento. Não há expansão do terreno. Os nove pontos da primeira versão permanecem registrados.
+
+| Marca | Referência em studs (X, Y, Z) | Acesso e composição |
+|---|---|---|
+| S · ForgottenShrine | (112, 3, −194), raio 9 | Santuário Esquecido. Da curva leste, siga as pedras entre a árvore e os rochedos. Degraus, colunas desiguais e cristal iluminado compõem o altar. |
+| M · EchoLookout | (−21, 11, −279), raio 5 | Mirante dos Ecos. Suba pela rampa central, vire para oeste no caminho das ruínas e olhe para sul. Banco, pedras e cerca delimitam a vista para a vila no patamar Y = 8. |
+| A · RaiderGlade/Encampment | Fogo em (−56, 0, −180) | Ao sul da trilha oeste. Barris, caixa, toras, toco, abrigo de cercas e fogueira decorativa junto às caixas existentes. Sem descoberta adicional. |
+
+Os grupos ficam em Workspace.World.Regions.EchoForest.Landmarks. O Colosso mantém o anel de pilares e a clareira livre. A vista do mirante fica junto ao caminho de ligação, fora do raio de descoberta do Colosso. Não há barraca nova, narrativa, saque ou inimigo adicional.
+
+### Construção e custo
+
+Foram reutilizadas 17 peças do [manifesto](../assets/exports/world/Vale.json), com o atlas Vale. São 16 Shale, cinco de cada Grass, Fern, Fence e Pebbles, quatro de cada Log e Bloom, três de cada Vein, Verge e Relic, dois Cask e uma de cada Caps, Case, Steps, Stump, Linden e Seat. Total adicional de 24.696 triângulos de geometria somada por cópia, sem considerar visibilidade. Nenhum arquivo artístico novo. Fogo e duas luzes locais usam recursos nativos.
+
+As malhas permanecem sem colisão ou consulta. Os proxies seguem o pivô, escala e rotação da cópia de referência. Folhagem, pequenas pedras e gravetos da fogueira ficam livres. O pedestal sustenta o cristal. World passou de 2.736 para 2.853 descendentes, 1.515 para 1.576 MeshParts e 841 para 888 sólidos. A diferença inclui seis pastas e três efeitos.
+
+Play no Studio em 819 × 450, FOV 65°, qualidade automática e streaming ativo, 1,4 s de espera e 90 quadros por vista. SceneAnalysisService inclui passes de renderização. Os valores seguem a ordem antes → depois.
+
+| Vista e câmera | Triângulos | Chamadas | Mediana ms | p95 ms |
+|---|---:|---:|---:|---:|
+| Leste (86,12,−196) | 77.112 → 68.082 | 65 → 35 | 16,62 → 16,60 | 18,13 → 18,32 |
+| Alto (−35,17,−300) | 710.476 → 657.778 | 433 → 400 | 16,62 → 16,70 | 18,02 → 17,66 |
+| Acampamento (−28,10,−188) | 486.032 → 223.140 | 258 → 215 | 16,66 → 16,63 | 17,94 → 17,89 |
+
+Os pontos de mira foram (123,4,−199), (−29,10,−269) e (−54,2,−172). A câmera do alto tem uma árvore em primeiro plano. Oclusão, carregamento e qualidade automática limitam a comparação. As contagens menores não comprovam otimização.
+
+### Testes locais desta revisão
+
+- Avatar e Kael percorreram a passagem leste, os degraus com o avatar e a rampa central até o mirante. Reentrada nos dois destinos sem aviso repetido. Os 11 atributos de visita foram observados em uma sessão, com reposicionamento entre trechos.
+- Néria, Toren e Zira recuperaram a formação nos três locais após afastamento e caminhada curta, a 6–7 studs em medidas inteiras. Um herói equipado por vez.
+- Pathfinding com raio 2, altura 6 e saltos desativados passou na trilha leste (8 pontos), subida central (23), contorno do acampamento (16), rochas do santuário (11), ruínas até o mirante (15) e descida contornando a cerca (18).
+- Saqueador derrotado com 25 XP e 20 de ouro. Colosso de 245 para 221 HP. Alvo cancelado na retirada, retorno a pé pela ponte e seleção recusada da vila. As 56 peças de LocalWater mudaram de CFrame em 0,6 s. Perfil v4 em memória.
+- Após reabertura em Edit, 47 novos sólidos ancorados e consultáveis, sem toque. Raios verticais confirmaram parede antiga, tronco, rocha, escada, cerca, banco, barril, rampa e solo livre nos dois nascimentos. A inspeção não cobre todos os extremos de cada peça.
 
 ## Exploração sobre o layout existente · 09B.1
 

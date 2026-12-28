@@ -10,9 +10,13 @@ ServerScriptService.ExplorationServer percorre os jogadores a cada 0,15 s mais o
 
 StarterPlayerScripts.ExplorationController cria um aviso em HeroUI. Aguarda 0,32 s de estabilidade, suprime a mesma região por seis segundos e descarta avisos regionais obsoletos na fila. A descoberta independe desse intervalo. O servidor continua verificando as posições reais via TargetService.inside e RegionCatalog.contains a cada autorização. CombatConfig.Encounters referencia o índice do catálogo e mantém os consumidores de formação, perseguição e renascimento.
 
+## Encontros repetidos · proposta sem implementação
+
+Na 09B.2 apenas RegionCatalog recebeu duas entradas de Points. EnemyService ainda usa spawnAt[enemy.kind] e Config.Encounters[kind]. Para repetir um tipo, atribuir um EncounterId estável a cada ponto e indexar por ele a origem, o volume e os prazos de reposição. Manter kind como chave de EnemyCatalog e do modelo. Preservar o EnemyId exclusivo de cada vida para alvos, contribuições e recompensas. TargetService deve obter o encontro da entidade do servidor. Antes de migrar, testar duas mortes simultâneas do mesmo tipo, reposições independentes e perseguição sem troca de território.
+
 ## Mundo
 
-O [kit Vale](../assets/blender/world/README.md) reúne 1.515 MeshParts visuais ancoradas. Os 840 sólidos incluem 817 peças Hull_ em pastas Collision junto aos módulos e 23 apoios e estruturas mantidos. O mapa é estático. StarterPlayerScripts/WaterPresentation cria LocalWater apenas no cliente em Play, com atualização centralizada de até 24 Hz e descarte por distância. Os efeitos não participam da física, consultas ou combate.
+O mapa na 09B.2 reúne 1.576 MeshParts visuais ancoradas do [kit Vale](../assets/blender/world/README.md) e 888 sólidos, incluindo os 47 proxies novos. O mapa é estático. StarterPlayerScripts/WaterPresentation cria LocalWater apenas no cliente em Play, com atualização centralizada de até 24 Hz e descarte por distância. Os efeitos não participam da física, consultas ou combate.
 
 HeroFormation.safePivot aceita apoios EscortFloor e SpawnLocation. Valida a região da floresta definida em RegionCatalog via CombatConfig, quatro amostras de borda, normal, linha livre e volume ocupado, excluindo o próprio apoio da caixa. HeroMovementService separa o intervalo de tentativa de recuperação distante do intervalo de desatolamento. TargetService mantém todos os critérios de autorização de combate.
 

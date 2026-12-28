@@ -2,6 +2,8 @@
 
 ## Exploração experimental · 09B.1
 
+A 09B.2 acrescenta duas descobertas provisórias, Santuário Esquecido e Mirante dos Ecos. O acampamento integra a clareira do Saqueador. O fogo é decorativo. Os 11 locais usam o mesmo histórico de sessão sem benefícios. O santuário não define história e o mirante não funciona como checkpoint.
+
 A [rota existente](WORLD_09A.md) liga Vila dos Sobreviventes, Travessia do Rio e Floresta dos Ecos. Nomes e raios continuam provisórios. A entrada exibe nome e classificação. A primeira visita a cada ponto mostra “Local descoberto”. O histórico individual sobrevive ao renascimento e termina ao sair. Não há prêmio, persistência de visitas, bloqueio de acesso, viagem rápida ou checkpoint. O pátio continua permitindo treino dentro da vila segura.
 
 ## Direção aprovada
