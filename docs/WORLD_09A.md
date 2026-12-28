@@ -171,3 +171,51 @@ Valores antes → depois, em sessões locais distintas. Mesmas seis câmeras, cl
 
 O intervalo médio próximo de 16,7 ms pode ocultar perda de margem de GPU. O aumento de memória observado entre sessões não isola o custo das malhas. Priorizar nova medição na praça, testar simplificação das bordas de trilha e vegetação distante e validar aparelhos móveis antes de aceitar o custo. A 09B continua bloqueada.
 
+## R1 · Colisões, água e recuperação
+
+A direção geral da 09A.1 foi aprovada. A R1 está em revisão técnica. O [manifesto físico](../assets/exports/world/Vale.collision.json) cobre todas as 40 bases. As imagens do pedido não estavam acessíveis. A inspeção utilizou o Blender, o XML e vistas locais no Studio.
+
+### Causas e mudanças
+
+As 1.515 malhas eram decorativas e os 442 sólidos ainda correspondiam ao blockout. Faltavam apoios de assentos, escadas e coberturas. Cunhas simétricas divergiam das quatro cumeeiras. Postes e acessórios adicionais atravessáveis não tinham representação física. As pedras usavam caixas e o corpo de cada árvore usava um único bloco. A revisão retirou 419 sólidos antigos e criou 817 peças de colisão ancoradas e invisíveis. As consultas físicas continuam habilitadas. Nenhuma duplicata exata de tamanho e transformação entre os novos apoios. Os 23 sólidos mantidos incluem o rio, o terreno, a plataforma e as laterais da ponte. O piso da ponte subiu 0,073 stud até a superfície das tábuas.
+
+As juntas radiais entre pedras são geométricas. O fundo foi ajustado de 47 para 48,6 studs. Não foi comprovado que todos os pontos escuros fossem Z-fighting. Permanecem aproximações nas formas das pedras, telhas, copas, vãos e ornamentos. Nenhuma nova exportação foi necessária.
+
+### Ensaios em Play
+
+| Ensaio | Resultado e alcance |
+|---|---|
+| Aproximações frontal, lateral e diagonal | 12 alvos × 3 direções antes e depois. Bloqueio observado em paredes, tronco, luminária, caixa, rocha, coluna e fonte. O avatar pode subir nas bases e no assento. Algumas diagonais de cerca e muro permitiram desvio. Resultado parcial para as extremidades |
+| Barril | O primeiro percurso começou junto à caixa. Novo teste no centro real do barril do mercado parou a 1,9 stud nos três sentidos |
+| Apoio após queda | Y do centro do avatar antes → depois. Banco 3,14 → 4,95. Degrau 11,14 → 12,76. Telhado 18,60 → 19,88. Chaminé 20,14 → 22,38. Banca 6,44 → 13,00. Rocha 19,08 → 17,26. Ponte 3,22 → 3,29 |
+| Salto | No banco, Y de 4,95 a 11,96 e retorno a 4,95 |
+| Rio | Y de 1,79 nas duas versões. Caminhada efetiva de Z −101 a −110,6 sobre Glass. Sem natação |
+| Recuperação | Dois deslocamentos separados por 1,35 s reproduziram NoFighter. A unidade ainda estava perto de Z −181 para o alvo em −315. Após separar os intervalos de recuperação, chegou a Z −297, entrou em Idle e atacou sem reequipar. As regras de seleção foram preservadas |
+| Posição livre | Nove consultas de recuperação com raycast e caixa. Oito livres e uma com a caixa envolvente da própria rampa. A rotina exclui o apoio validado e amostra quatro bordas |
+| Quatro heróis | Kael, Néria, Toren e Zira contornaram a casa, atravessaram a ponte, subiram e desceram a rampa e pararam. Perto dos bancos ainda seguiam na primeira leitura. Zira ficou em Idle após mais 1,4 s. Cobertura parcial de combinações individuais de pedras, árvores e combate |
+| Formação | Três Kael temporários atravessaram e pararam em X −5, 0 e 5 com mínimo de 5 studs. Capacidade real preservada |
+| Caminhos | Oito sucessos em cada versão. Tempos em ms antes → depois. Casa 165 → 27, ponte 99 → 118, retorno 84 → 83, rampa 117 → 133, oeste 84 → 67, leste 82 → 99, reserva 117 → 100, vila 100 → 100. Amostra única. A rampa passou de 17 a 77 pontos, requer revisão |
+| Aquisição | Dez invocações, quatro definições disponíveis, tickets esgotados. Token antigo e saldo insuficiente recusados |
+| Combate e missão | Na vila, alvo remoto recusado por distância. Kael derrotou três Saqueadores. Ouro 20, 40 e 60. Nível 2 e XP 25. Recompensa registrada só na terceira vitória. Não houve teste isolado de todos os limites territoriais |
+| Memória | Perfil v4 recarregado com equipe, convocado, recompensa, nível 2 e XP 25. Repetições de troca, equipamento e invocação recusadas. DataStore real não executado |
+| Passivas | Simulação das 12 entradas com limpeza. A sonda precisou receber Humanoid e nextHit. Não houve mudança no código das passivas |
+| Água | Gravações locais em Play após reabertura. Um reflexo avançou cerca de 3,75 studs em 0,88 s. Gotas mudaram posição no arco. Inspeção visual próxima, distante e na ponte. Espuma discreta, sem garantia de cobertura de todas as pedras |
+
+### Custo da revisão
+
+World passou de 2.236 para 2.735 descendentes, 2.089 para 2.467 BaseParts e 442 para 840 sólidos. Foram mantidas as 1.515 MeshParts e as fontes artísticas. Removidos 20 reflexos estáticos e desativadas sombras de 379 pequenos grupos de vegetação. Não se comprovou ganho líquido de desempenho. RenderFidelity permaneceu Automatic, com streaming habilitado. O cliente cria até 56 reflexos e espumas e 16 elementos de fonte, com descarte por distância. Microensaio de cem atualizações após aquecimento, com as duas rotinas executadas localmente, mediu 0,674 ms para o rio e 0,207 ms para a fonte por atualização, sem isolar renderização.
+
+Mesmas posições de câmera, 819 × 450, qualidade automática, 30 quadros de aquecimento e 90 de amostra em sessões distintas. As colunas com seta indicam antes e depois da R1. Qualidade automática pode variar internamente. Não atribuir diferenças de cena inteira à água ou aos sólidos.
+
+| Local | Chamadas | Triângulos da cena | Média ms | p95 R1 ms |
+|---|---|---|---|---|
+| Praça | 242 → 417 | 910266 → 1229942 | 16,66 → 16,67 | 17,68 |
+| Rio | 106 → 381 | 243898 → 1179782 | 16,67 → 16,67 | 18,26 |
+| Mata | 76 → 155 | 259370 → 311102 | 16,65 → 16,66 | 18,03 |
+| Ponte | 89 → 347 | 458088 → 963484 | 16,66 → 16,67 | 18,52 |
+| Ruínas | 27 → 135 | 189198 → 230442 | 16,66 → 16,66 | 17,80 |
+| Colosso | 30 → 89 | 116680 → 144700 | 16,67 → 16,67 | 18,05 |
+| Panorama | 35 → 256 | 416910 → 837332 | 16,67 → 16,67 | 18,04 |
+
+Na praça, p95 de 17,94 → 17,68 ms, física de 0,228 → 0,246 ms e memória total de 1.758 → 2.433 MB. No rio, p95 de 17,94 → 18,26 ms, física de 0,231 → 0,275 ms e memória de 1.759 → 2.434 MB. Os demais pares de memória, física e p95 original não ficaram disponíveis após a interrupção. Permanecem pendentes GPU, celular físico, multiplayer sob carga, portabilidade e aprovação técnica. A 09B está bloqueada.
+

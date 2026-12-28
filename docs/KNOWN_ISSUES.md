@@ -23,3 +23,9 @@ Prioridade sugerida para revisão. Alta indica risco para dados, distribuição 
 | 17 | Média | Visibilidade, streaming e ocupação compartilhada | Medições em Studio com um jogador e simulação de tela. Validar descarregamento sob pressão de memória, rede, múltiplos jogadores reais e aparelhos físicos antes de extrapolar |
 | 18 | Baixa | Nomenclatura histórica | Patrulha da arena conserva o nome da missão de desenvolvimento. O Saqueador está na floresta. Rever textos quando o conteúdo for aprovado |
 | 19 | Alta | Custo e portabilidade do kit Vale | A praça atingiu 773.421 triângulos na amostra do Studio e o total de memória observado subiu. Validar dispositivos modestos, perfil de GPU, instâncias distantes e outra máquina. Preservar GLB e atlas para recuperação. Importação local sem garantia de distribuição |
+| 20 | Alta | R1 · composição mais cara na amostra automática | Repetir com nível gráfico fixo e GPU instrumentada. Não extrapolar média de quadro para celular. Conferir streaming e custo de 840 sólidos em multiplayer |
+| 21 | Média | R1 · aproximações e juntas | Rever extremidades das cercas, recortes de pedras e telhas. A água conserva piso caminhável. A recuperação após dois deslocamentos foi retestada localmente, sem garantia sob latência |
+
+## Observação de reabertura da R1
+
+O Output do último Play registrou falha de representação para a textura 136217185161786, já referenciada nas dez MeshParts de Kael no backup. O personagem apareceu colorido nas capturas locais. Preservar o atlas original e validar outra sessão e máquina antes da distribuição. A referência não foi substituída nem publicada.

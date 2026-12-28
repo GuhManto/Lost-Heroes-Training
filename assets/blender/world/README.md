@@ -1,5 +1,7 @@
 # Vale · Kit ambiental da 09A.1
 
+Na R1, a direção e a composição foram aprovadas. Consulte o [complemento físico do manifesto](../../exports/world/Vale.collision.json) para as 40 peças. Os proxies estão no arquivo Roblox, nas pastas Collision. Preserve as âncoras das cópias ao reimportar e recalcule os apoios se a escala ou o pivô mudar. O campo collide do manifesto original descreve apenas a malha visual.
+
 Candidato à revisão humana. O [arquivo editável](Vale.blend) reúne as famílias em uma cena com 40 objetos independentes. O [GLB](../../exports/world/Vale.glb) conserva essa separação. O [manifesto](../../exports/world/Vale.json) usa eixos Blender XYZ, em unidades equivalentes a studs. Cada peça usa uma MeshPart ancorada, sem colisão, toque ou consulta, um material Vale e o mesmo [atlas](../../textures/world/Vale.png) de 128 × 192 incorporado. As dimensões abaixo são da base antes das variações de escala. As cópias correspondem ao XML salvo.
 
 ## Reconstrução local

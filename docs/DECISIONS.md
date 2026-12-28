@@ -48,3 +48,7 @@ Uma vaga, teto de nível 30, taxas, probabilidades e balanceamento retratam a ve
 O responsável aprovou a estrutura da 09A e autorizou substituir os volumes visuais por módulos originais no Blender, com detalhamento moderado. O Studio conserva montagem, superfícies funcionais, colisões, iluminação e regras. A aprovação da estrutura preserva a planta e deixa o acabamento do [kit Vale](../assets/blender/world/README.md) para revisão humana. A reserva permanece fechada. A decisão não autoriza a 09B.
 
 Ao registrar nova decisão, indique escopo, aprovação e o que ela substitui. Separe intenção de implementação e mantenha o [roteiro](ROADMAP.md) atualizado.
+
+## 09A.1 R1 · Acabamento técnico
+
+A aprovação geral da 09A.1 preserva direção artística, composição e layout. A revisão substitui colisores desatualizados, mantém a água sólida e limita a animação ao cliente. A capacidade da equipe, os atributos, os alvos e as regras territoriais permanecem iguais. Alterar a possibilidade de andar sobre o rio exige outra decisão. A aprovação técnica humana e a 09B seguem pendentes.

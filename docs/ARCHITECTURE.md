@@ -1,8 +1,10 @@
 # Arquitetura local
 
-Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na Etapa 09A.1. Os caminhos são da árvore do Studio. Há 40 componentes de código. HeroServer é Script. HeroController, HeroGait e CombatController são LocalScripts. Os outros 36 são ModuleScripts.
+Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na 09A.1 R1. Há 41 componentes de código. HeroServer é Script. HeroController, HeroGait, CombatController e WaterPresentation são LocalScripts. Os outros 36 são ModuleScripts.
 
-O [kit Vale](../assets/blender/world/README.md) está montado diretamente sob World nas regiões, marcos, vegetação, caminhos, perímetro e travessia da 09A. As 1.515 MeshParts são visuais ancorados. Os 442 colisores originais continuam responsáveis pela física. Painéis preservam SurfaceGui. O GLB, a biblioteca de trabalho e o Python pertencem à produção artística. O jogo abre sem rodar gerador ou importar arquivos em Play. A 09A.1 mantém código, spawns e volumes de autorização do servidor.
+O [kit Vale](../assets/blender/world/README.md) reúne 1.515 MeshParts visuais ancoradas. Os 840 sólidos incluem 817 peças Hull_ em pastas Collision junto aos módulos e 23 apoios e estruturas mantidos. O mapa é estático. StarterPlayerScripts/WaterPresentation cria LocalWater apenas no cliente em Play, com atualização centralizada de até 24 Hz e descarte por distância. Os efeitos não participam da física, consultas ou combate.
+
+HeroFormation.safePivot aceita apoios EscortFloor e SpawnLocation. Valida a região da floresta definida em CombatConfig, quatro amostras de borda, normal, linha livre e volume ocupado, excluindo o próprio apoio da caixa. HeroMovementService separa o intervalo de tentativa de recuperação distante do intervalo de desatolamento. TargetService mantém todos os critérios de autorização de combate.
 
 StarterGui/HeroUI hospeda a interface. ServerStorage contém HeroModels e EnemyModels. Workspace mantém SpawnLocation e Terrain. O [cenário estático](WORLD_09A.md) fica em World, com Regions, RiverCrossing e Perimeter. ActiveHeroes e Enemies continuam coleções de execução diretamente no Workspace. O avatar permanece independente do acompanhante.
 
