@@ -1,5 +1,7 @@
 # Fundação do mundo 3D · 09A
 
+Na [09B.3](CONSOLIDACAO_09B3.md) a união de juntas contíguas de mesma seção reduziu os sólidos de 1.118 para 1.078. Permanecem 1.576 malhas visuais. As contagens abaixo registram versões anteriores. Em reconstruções confira a cobertura do perímetro, a rampa Foundation e os onze pontos antes de substituir proxies.
+
 O responsável aprovou a 09A completa para desenvolvimento local, incluindo o [kit Vale](../assets/blender/world/README.md), a R1 e o encerramento técnico. A 09B.2 está em revisão. A 09C permanece bloqueada.
 
 ## Estabilização da aproximação · 09B.2 R2

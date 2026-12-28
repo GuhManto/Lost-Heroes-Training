@@ -1,5 +1,7 @@
 # Arquitetura local
 
+Na [09B.3](CONSOLIDACAO_09B3.md) os 44 componentes foram preservados. HeroCards usa o cartão compacto ao confirmar em pouca altura. ExplorationController considera a faixa de combate, a carteira e os avisos de progressão. A [suíte local](../tests/CONSOLIDACAO.md) cria o canal QAReport exclusivamente em servidor de ensaio. Nenhum remoto de teste integra o arquivo salvo.
+
 Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na 09B.1. Há 44 componentes de código. HeroServer e ExplorationServer são Scripts. HeroController, HeroGait, CombatController, WaterPresentation e ExplorationController são LocalScripts. Os outros 37 são ModuleScripts.
 
 ## Exploração · 09B.1

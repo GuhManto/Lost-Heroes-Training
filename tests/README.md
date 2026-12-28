@@ -1,5 +1,7 @@
 # Testes
 
+Comece pela [suíte de consolidação 09B.3](CONSOLIDACAO.md). Os arquivos de teste ficam fora do DataModel salvo.
+
 ## Aproximação oeste · 09B.2 R2
 
 1. Em Play local com um único jogador e um herói equipado, execute [WestApproach09B2R2.luau](WestApproach09B2R2.luau) no cliente. Escolha uma das três entradas em cases. A ordem usa o remoto de seleção normal. Confira a partida real do herói, a passagem pela madeira e a redução de HP. O observador cliente pode perder picos entre mensagens de rede.

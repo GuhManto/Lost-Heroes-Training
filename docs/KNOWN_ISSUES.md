@@ -1,5 +1,9 @@
 # Pendências conhecidas
 
+## Situação atual · 09B.3
+
+O [inventário consolidado](CONSOLIDACAO_09B3.md) atualiza os registros históricos abaixo. Houve validação real com dois clientes locais. Quatro clientes concluíram a rodada com uma falha de observação na chegada à floresta. A medição gráfica foi repetida em quatro vistas. A versão atual tem 1.078 sólidos. A aprovação artística da 09A.1 R1 permanece válida. Os ensaios físicos, de cache frio e de armazenamento real dependem dos protocolos documentados.
+
 ## Colisões e aproximação · 09B.2 R1
 
 - A 09B.2 R2 corrigiu o cancelamento reproduzido com o Colosso além de 22 studs. A tentativa histórica em (6,9, 10,6, −331,7) não tinha registro interno de causa. Os [novos ensaios](../tests/WORLD_09B2R2.md) cobrem o ponto e a espera residual de busca. Reavaliar desvios intermediários em batalhas simultâneas ou com outras geometrias.
