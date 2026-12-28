@@ -1,5 +1,5 @@
 {
-  "version": "09A.1 R1",
+  "version": "09B.2 R1",
   "source": "Vale.json",
   "visualCanCollide": false,
   "group": "Default",
@@ -27,7 +27,7 @@
     "Piazza": "Apoio do piso Meadow, fundo contínuo sob juntas.",
     "Shale": "Volume esférico escalado para o núcleo a partir de 2,55 studs de altura total. Lasca lateral e pedras miúdas livres.",
     "Ochre": "Volume esférico escalado para o núcleo a partir de 2,55 studs de altura total. Lasca lateral e pedras miúdas livres.",
-    "Ridge": "Núcleo e topo arredondados na primeira linha e portão. Segunda linha cenográfica livre.",
+    "Ridge": "82 pares de núcleo e topo, inclusive portão. No perímetro, 210 Hull_Ridge_Seam internos em 80 trechos. Profundidade estimada a partir dos cortes do GLB em Y local 1,5 e 3,6, com pivô, escala e rotação em mundo. Segunda linha sem colisão própria.",
     "Log": "Caixa baixa longitudinal.",
     "Stump": "Cilindro vertical.",
     "Spring": "Cinco cilindros para base, tanque, haste, cuba e cristal.",
@@ -49,6 +49,6 @@
     "Archivolt": "Nove segmentos e fechamento central apenas no portão.",
     "Seal": "Nove segmentos e fechamento central apenas no portão.",
     "Crossing": "Duas bases, dois pilares e viga alta.",
-    "Vein": "Cristal decorativo sem bloqueio."
+    "Vein": "Cinco conjuntos acessíveis de altura superior a 5 studs e centro abaixo de Y 25 nesta planta. Quatro cilindros Hull_Vein_Shard por cópia representam as cinco hastes, duas com bases sobrepostas. Altura de 82% e diâmetro de 97% das seções estimadas do GLB. Duas lascas pequenas e dois adornos elevados do portão ficam livres."
   }
 }

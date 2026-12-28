@@ -35,3 +35,6 @@ Preserve os contratos entre sistemas ao editar ou revisar código. Para uma revi
 
 ## Validação e entrega
 Compare contratos e fluxos dependentes, inspecione Output e XML salvo, confira o SHA-256 final e o diff. Informe componentes, decisões, riscos, evidências de teste e estado do Git. Em leitura apenas, confirme que os arquivos permaneceram intactos.
+
+## Regressão ambiental · 09B.2 R1
+Ao alterar a aproximação de combate, diferencie a linha de visão de ataque do espaço de circulação junto ao solo. Limite sondagens e recálculos, descarte buscas assíncronas antigas e encerre a tentativa sem progresso. Valide a rota com movimento e dano reais, inclusive diante de troncos baixos.

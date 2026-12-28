@@ -30,3 +30,6 @@ Nunca converta plano, leitura de código ou teste histórico em aprovação atua
 
 ## Entrega
 Apresente uma linha por requisito com ambiente, esperado, observado, evidência e estado. Liste falhas, correções, retestes, capturas, resultados do Output, arquivos, hashes e pendências. Não declare concluída uma etapa com requisito obrigatório em aberto.
+
+## Regressão ambiental · 09B.2 R1
+Em regressão de aproximação, registre a posição real do herói, estados, saltos, trajetória e primeiro dano. Aguarde a recuperação e descarte partidas fora do ponto inicial. Repita o contorno em ambos os sentidos e isole um alvo inacessível apenas em Play. Consulte tests/World09B2R1.luau e tests/README.md.

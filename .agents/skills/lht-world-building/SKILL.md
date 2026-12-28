@@ -29,3 +29,6 @@ Quando houver protótipo autorizado, atravesse rotas nos dois sentidos, pare e i
 
 ## Integração de kit ambiental
 Na troca de um blockout aprovado, guarde uma planta, câmeras e uma lista de colisores com nome, tipo, transformação e tamanho. Compare a lista no XML após reabrir. Um total idêntico pode esconder um deslocamento. Verifique as quinas das casas, curvas, margens e visibilidade de placas com o avatar presente. Inspecione interseções da vegetação com pavimento, degraus e áreas de combate. Meça a cena montada por vista, incluindo o custo de repetir um tufo ou uma borda ao longo de toda a trilha.
+
+## Regressão ambiental · 09B.2 R1
+Meça as emendas do perímetro a partir do solo local e sobreponha as amostras ao perfil das malhas transformadas. Confira também com caminhada frontal, diagonal, salto e retorno. Uma linha de colisão contínua pode estar recuada demais e permitir que o avatar desapareça na rocha.

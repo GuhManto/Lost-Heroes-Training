@@ -42,3 +42,6 @@ Informe caminhos, tamanhos, configurações, estatísticas por malha e conjunto,
 
 ## Kits de ambiente
 Teste uma amostra de arquitetura, copa, pedra, vegetação e acessório no Sandbox existente antes de multiplicar variantes. Exporte somente a cena pretendida. Confira a lista de nós no GLB para detectar objetos da cena de trabalho. Faça uma prova de eixo com uma fachada assimétrica e outra com um objeto vertical. Separe rotação da malha e orientação do colisor. Registre centro, dimensões, orçamento por família e multiplicidade no mapa. Reabra o .blend em processo limpo e confirme cena ativa, objetos e dependências. A gravação como biblioteca pode abrir uma cena vazia mesmo com os objetos presentes.
+
+## Regressão ambiental · 09B.2 R1
+Em cristais compostos, projete os volumes das hastes acessíveis a partir do GLB, aplicando escala, pivô e orientação de cada cópia. Confira a silhueta lateral com o avatar. Uma caixa envolvente única pode bloquear ar ou deixar saliências acessíveis.

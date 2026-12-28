@@ -2,6 +2,42 @@
 
 O responsável aprovou a 09A completa para desenvolvimento local, incluindo o [kit Vale](../assets/blender/world/README.md), a R1 e o encerramento técnico. A 09B.2 está em revisão. A 09C permanece bloqueada.
 
+## Estabilização da aproximação · 09B.2 R2
+
+A posição de perseguição do inimigo agora fica dentro do limite de origem, com reserva de um passo de movimento. A autorização territorial permanece no servidor. Os [resultados de campo](../tests/WORLD_09B2R2.md) registram as falhas da R1 e o reteste, incluindo o alvo cercado. A ocorrência indicada como aberta na seção histórica da R1 foi tratada nesta revisão. Não houve alteração do layout ou das colisões.
+
+## Correções de campo · 09B.2 R1
+
+O layout e a direção artística continuam aprovados. O anexo desta revisão continha apenas texto. A vista do portão foi recuperada da sessão aberta. As posições críticas foram reconstruídas pelos obstáculos da clareira.
+
+### Colisão e acabamento
+
+- O avatar podia ocupar o centro da Vein grande em (−87, 11, −310). O [manifesto](../assets/exports/world/Vale.collision.json) anterior tratava todas como decorativas. As cinco cópias grandes e acessíveis receberam 20 cilindros ajustados aos feixes do GLB. Duas hastes vizinhas compartilham um volume. Permanecem livres os dois adornos altos e as duas lascas do santuário.
+- Os núcleos arredondados das Ridge deixavam 274 amostras sem proteção suficiente entre 1.632 verificações horizontais a dois studs do piso. Uma primeira vedação contínua ainda deixava o avatar penetrar na rocha em X = 145,5 e Z = −156. Foram ajustados 210 volumes internos curtos em 80 trechos, a partir das interseções dos triângulos transformados em duas alturas. No reteste o avatar parou em X ≈ 139,8. A verificação final passou nos 1.632 pontos, incluindo a rampa. Amostras não equivalem a todas as direções de entrada.
+- A auditoria das 40 famílias verificou flags de 1.576 MeshParts e dos proxies. A associação por proximidade e orientação é uma triagem. Rochas miúdas do rio podem estar próximas de proxies vizinhos. Conferidos 14 troncos grandes, 14 tocos, 16 colunas, 13 cercas com 39 sólidos e os conjuntos das sete casas. Vegetação baixa e lenha decorativa ficam livres. Não houve alteração dos modelos.
+- No portão, dois pisos se cruzavam em Y = 8,088 e os três acessos tinham cores e bordas diferentes. Foram separados os três níveis visuais, igualado o tom local, ajustadas quatro faixas Verge e reposicionado um tufo. GateApron é uma superfície circular Ground sem contato ou consulta. Nos 58 segmentos Trail não restaram pares sobrepostos de mesma altura na triagem por eixos projetados. A sombra do portão permanece. Não foi necessário outro módulo Blender.
+
+### Aproximação do Colosso
+
+A linha entre raízes passava acima da madeira. O comando direto persistia enquanto não havia pontos disponíveis e um waypoint Jump podia solicitar salto em várias atualizações. No ensaio anterior houve retenção sem dano em dois troncos e um salto no leste. Não se reproduziu uma sequência ilimitada.
+
+HeroMovementService agora testa o corredor inferior com Spherecast e procura um desvio de dois segmentos livres com piso de escolta. A busca de combate desativa saltos e aguarda o caminho quando o trajeto está bloqueado. HeroWorldConfig concentra o intervalo de sondagem (0,18 s), o limite entre buscas (1,2 s), a tolerância de curva (1,25 stud), os 3,5 s sem progresso e o limite de 8 s em desvio. CombatService encerra a ordem do dono após falha. Permanecem as verificações originais de alcance, visibilidade, território, dano e recuperação. A aproximação é compartilhada entre combatentes.
+
+Após salvar e reabrir, foram observados os seguintes percursos com Kael em Play, medidos até a primeira redução de HP em amostras de aproximadamente 0,32 s.
+
+| Origem aproximada do herói | Tempos em segundos | Saltos observados | Dano por tentativa |
+|---|---|---:|---:|
+| Leste (77, 10,6, −309) | 1,7 / 2,0 / 2,0 / 2,0 / 1,7 | 0 | 12 |
+| Oeste (7,2, 10,6, −334,4) | 2,0 / 2,0 / 2,0 / 2,0 / 2,0 | 0 | 12 |
+
+Em duas partidas leste Kael também foi derrotado no intervalo do dano. Houve nova confirmação com Kael em ataque aos 2 s. Duas ordens NoFighter e partidas fora da origem não contam como repetições. Uma variante perto de (6,9, 10,6, −331,7) voltou a Idle sem dano. Duas repetições com posicionamento controlado nesse ponto acertaram em 2,7 s. Caso intermitente em aberto. No tronco norte houve dano em 2 s. Néria, Toren e Zira acertaram pelos dois lados com 7, 6 e 8 de dano respectivamente, sem saltos observados. O ensaio com barreira fechada temporária terminou em Idle sem dano. A barreira foi removida.
+
+Em Play, o avatar caminhou contra a Vein de frente, pelo lado e em diagonal, saltou, caiu perto da borda, contornou o tronco, alcançou o portão e pressionou as bordas leste, oeste, norte e sul. A retirada para a ponte limpou o alvo. A recuperação trouxe o herói de volta ao avatar. Ver [procedimento](../tests/README.md).
+
+### Custo local
+
+World passou de 2.853 para 3.084 descendentes e de 888 para 1.118 sólidos. Foram adicionados 230 sólidos invisíveis e um piso visual. Nenhuma malha ou textura nova. Após reabrir, 120 Heartbeats deram mediana de 16,88 ms, p95 de 18,03 ms e PhysicsStepTime médio de 0,156 ms. Cliente em 819 × 450, 90 quadros, mediana de 16,65 ms e p95 de 17,82 ms. Ensaio pontual na borda da vila com um cliente, sem linha de base idêntica ou contagem direta de ComputeAsync.
+
 ## Conteúdo de exploração · 09B.2
 
 A 09B.1 foi aprovada para desenvolvimento local com ressalvas. A [planta](WORLD_09A.svg) indica dois desvios na Floresta dos Ecos e o acampamento. Não há expansão do terreno. Os nove pontos da primeira versão permanecem registrados.

@@ -1,5 +1,11 @@
 # Pendências conhecidas
 
+## Colisões e aproximação · 09B.2 R1
+
+- A 09B.2 R2 corrigiu o cancelamento reproduzido com o Colosso além de 22 studs. A tentativa histórica em (6,9, 10,6, −331,7) não tinha registro interno de causa. Os [novos ensaios](../tests/WORLD_09B2R2.md) cobrem o ponto e a espera residual de busca. Reavaliar desvios intermediários em batalhas simultâneas ou com outras geometrias.
+- A auditoria geométrica não cobre toda a superfície das malhas nem todos os acessórios de avatar. Rever quinas do perímetro, cristais e pedras secundárias após mudanças de escala. O conjunto tem 230 sólidos adicionais. Medir física e buscas concorrentes sob carga e em celular.
+- As imagens originais do relato não acompanharam o texto disponível. Os pontos testados constam no [relatório local](WORLD_09A.md).
+
 ## Conteúdo da floresta · 09B.2
 
 - Repetir as três vistas com qualidade fixa e carregamento estabilizado, incluindo uma vista desobstruída do mirante. A [amostra de Play](WORLD_09A.md) não isola custo de GPU ou de streaming.
