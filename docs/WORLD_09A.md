@@ -219,3 +219,31 @@ Mesmas posições de câmera, 819 × 450, qualidade automática, 30 quadros de a
 
 Na praça, p95 de 17,94 → 17,68 ms, física de 0,228 → 0,246 ms e memória total de 1.758 → 2.433 MB. No rio, p95 de 17,94 → 18,26 ms, física de 0,231 → 0,275 ms e memória de 1.759 → 2.434 MB. Os demais pares de memória, física e p95 original não ficaram disponíveis após a interrupção. Permanecem pendentes GPU, celular físico, multiplayer sob carga, portabilidade e aprovação técnica. A 09B está bloqueada.
 
+## Encerramento técnico da 09A
+
+O responsável aprovou a aparência geral e o resultado visual da 09A.1 R1. Os números anteriores são históricos. A única correção permanente no jogo foi restaurar Workspace.World.Regions.EchoForest.Ground.Foundation sob Rise. Total atual de 2.736 descendentes, 2.468 BaseParts, 841 sólidos e 1.515 MeshParts em World. Nenhuma mudança de scripts, atributos de jogo ou assets.
+
+### Proteção territorial em Play
+
+- TargetService.inside passou em 54 verificações. Três tipos de alvo, seis faces do volume e pontos interno, exato e externo a 0,05 stud. A face exata pertence à região. O servidor valida proprietário, unidade e inimigo antes de resolver os ataques.
+- Com Saqueador temporariamente em Z −135, a ponte recusou seleção a 18 e 29 studs, dentro do alcance de 42. Na floresta, a cinco studs, aceitou. Na retirada para Z −116, o alvo foi limpo. Em três leituras o HP de Kael permaneceu 76 e o inimigo permaneceu com 42. Houve retorno a Idle. A vila também recusou. O ensaio temporário saiu antes de salvar. Na reabertura, Saqueador em Z −188.
+- O boneco recusou o jogador em Z −5, aceitou em −19 e deixou de ser alvo ao sair. HP do acompanhante em 100. O Colosso compartilha a região dos hostis e teve as faces verificadas. O ensaio de retirada com origem deslocada usou o Saqueador. Sem simulação de concorrência multiplayer.
+
+### Colisão e navegação
+
+Os ensaios físicos da R1 foram complementados com 256 raios dirigidos às extremidades de sete casas, oito travessas de cerca e parede das ruínas. Os testes usaram dois eixos, duas extremidades e ângulos de 0°, 30°, 55° e 75°, a 0,08 stud da borda interna. Todos atingiram os respectivos sólidos. O teste mede a continuidade do volume físico amostrado. Desvios por fora das pontas não justificaram ampliar a colisão.
+
+Com agente de raio 2, altura 6, salto desligado e espaçamento 4, a rota central de Z −224 a −282 desviava até X 136. Resultado com e sem a base sob a cunha, em sequência, de 77 → 17 → 77 pontos. O apoio restaurado mede 300 × 12 × 32 em (0, −6, −258), ancorado, invisível, sem sombra ou toque. Após salvar e reabrir, 17 pontos duas vezes no centro e 16 em cada lateral. Em Play o avatar chegou a Z −286,77 e Kael a −281,83 em Idle no alto.
+
+### Praça em qualidade fixa
+
+Antes da correção subterrânea, RenderSettings.QualityLevel em Level10 e viewport 819 × 450, câmera de (0,10,58) para (0,5,0), FOV 65. Três séries de 30 quadros de aquecimento mais 90 medidos, com restauração da opção automática. A medição de cena inclui tudo na vista. A memória é total do processo.
+
+| Série | Média ms | p95 ms | Física ms | MB | Triângulos | Chamadas |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 16,66 | 18,51 | 0,181 | 1618 | 875426 | 362 |
+| 2 | 16,68 | 18,36 | 0,290 | 1615 | 875426 | 364 |
+| 3 | 16,67 | 18,32 | 0,282 | 1597 | 875426 | 364 |
+
+Os testes de qualidade automática não permitem inferir ganho desta amostra. Os visuais já compartilham atlas e usam fidelidade automática. A vegetação baixa já tem sombras reduzidas. Não houve ganho adicional comprovado que justificasse trocar malhas, mesclar o mundo ou alterar a água. Ver [pendências de otimização](KNOWN_ISSUES.md). Nenhum bloqueio técnico local identificado para planejar a 09B. A execução exige autorização.
+

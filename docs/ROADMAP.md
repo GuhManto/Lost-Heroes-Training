@@ -22,7 +22,7 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 08.5D.4 | Incorporação oficial de Kael R2 | Aprovada com ressalvas técnicas |
 | 09A | Fundação do mundo | [Layout e estrutura funcional](WORLD_09A.md) aprovados |
 | 09A.1 | Refinamento artístico com Blender | Direção, aparência geral, composição e layout aprovados |
-| 09A.1 R1 | Acabamento, colisões e água | [Revisão local](WORLD_09A.md) salva e reaberta. Aprovação técnica pendente |
+| 09A.1 R1 | Acabamento, colisões e água | Aparência geral e resultado visual aprovados pelo responsável. [Encerramento técnico local](WORLD_09A.md) verificado após restaurar a base da rampa |
 | 09B | Exploração e regiões | Não iniciada e bloqueada |
 | 09C | Dungeons e chefes | Não iniciada |
 | 10 | História e narrativa | Não iniciada |

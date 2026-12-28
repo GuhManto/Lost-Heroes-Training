@@ -23,9 +23,13 @@ Prioridade sugerida para revisão. Alta indica risco para dados, distribuição 
 | 17 | Média | Visibilidade, streaming e ocupação compartilhada | Medições em Studio com um jogador e simulação de tela. Validar descarregamento sob pressão de memória, rede, múltiplos jogadores reais e aparelhos físicos antes de extrapolar |
 | 18 | Baixa | Nomenclatura histórica | Patrulha da arena conserva o nome da missão de desenvolvimento. O Saqueador está na floresta. Rever textos quando o conteúdo for aprovado |
 | 19 | Alta | Custo e portabilidade do kit Vale | A praça atingiu 773.421 triângulos na amostra do Studio e o total de memória observado subiu. Validar dispositivos modestos, perfil de GPU, instâncias distantes e outra máquina. Preservar GLB e atlas para recuperação. Importação local sem garantia de distribuição |
-| 20 | Alta | R1 · composição mais cara na amostra automática | Repetir com nível gráfico fixo e GPU instrumentada. Não extrapolar média de quadro para celular. Conferir streaming e custo de 840 sólidos em multiplayer |
-| 21 | Média | R1 · aproximações e juntas | Rever extremidades das cercas, recortes de pedras e telhas. A água conserva piso caminhável. A recuperação após dois deslocamentos foi retestada localmente, sem garantia sob latência |
+| 20 | Alta | Praça e vistas densas | Amostra fixa registrada em WORLD_09A. Na etapa 14, instrumentar GPU e medir celular físico, streaming e 841 sólidos em carga. Comparar isoladamente sombras distantes e agrupamento por material, preservando as silhuetas |
+| 21 | Média | Aproximações e juntas | 256 raios atingiram as extremidades testadas. Rever apenas se houver reprodução de travessia, especialmente com outros tamanhos de avatar. Água caminhável por decisão pendente. Recuperação sob latência ainda sem validação |
 
 ## Observação de reabertura da R1
 
-O Output do último Play registrou falha de representação para a textura 136217185161786, já referenciada nas dez MeshParts de Kael no backup. O personagem apareceu colorido nas capturas locais. Preservar o atlas original e validar outra sessão e máquina antes da distribuição. A referência não foi substituída nem publicada.
+O aviso histórico da textura 136217185161786 afetou a referência compartilhada de Kael. Em duas sessões locais, ContentProvider passou de None a Success ao solicitar a textura explicitamente. O aviso não reapareceu no Output consultado após a reabertura. A causa original permanece indeterminada. Não foi necessário alterar o carregamento ou publicar o atlas. Testar cache frio em outra máquina antes da distribuição.
+
+## Rampa resolvida no encerramento
+
+A retirada do apoio inferior de Rise causava o desvio de 77 pontos. A restauração de Foundation reduziu o caminho central a 17 pontos. Preservar essa peça invisível nas otimizações. Conferir o caminho após regenerar a navegação.
