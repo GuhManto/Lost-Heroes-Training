@@ -1,5 +1,9 @@
 # Jogo e regras locais
 
+## Exploração experimental · 09B.1
+
+A [rota existente](WORLD_09A.md) liga Vila dos Sobreviventes, Travessia do Rio e Floresta dos Ecos. Nomes e raios continuam provisórios. A entrada exibe nome e classificação. A primeira visita a cada ponto mostra “Local descoberto”. O histórico individual sobrevive ao renascimento e termina ao sair. Não há prêmio, persistência de visitas, bloqueio de acesso, viagem rápida ou checkpoint. O pátio continua permitindo treino dentro da vila segura.
+
 ## Direção aprovada
 
 RPG 3D de exploração livre e identidade própria. O jogador conduz o avatar, encontra desafios, reúne heróis e os treina. A derrota e recuperação dos heróis perdidos orientam a narrativa futura. Anime Pixel Legends serve de referência mecânica.

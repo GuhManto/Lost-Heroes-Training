@@ -23,7 +23,8 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 09A | Fundação do mundo | [Layout e estrutura funcional](WORLD_09A.md) aprovados |
 | 09A.1 | Refinamento artístico com Blender | Direção, aparência geral, composição e layout aprovados |
 | 09A.1 R1 | Acabamento, colisões e água | Aparência geral e resultado visual aprovados pelo responsável. [Encerramento técnico local](WORLD_09A.md) verificado após restaurar a base da rampa |
-| 09B | Exploração e regiões | Não iniciada e bloqueada |
+| 09B.1 | Infraestrutura de regiões e exploração | Implementada localmente, em revisão |
+| 09B.2 | Continuação | Bloqueada até aprovação explícita |
 | 09C | Dungeons e chefes | Não iniciada |
 | 10 | História e narrativa | Não iniciada |
 | 11 | Modelagem e identidade visual | Não iniciada |
@@ -32,4 +33,4 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 14 | Balanceamento e otimização | Não iniciada |
 | 15 | Preparação para lançamento | Não iniciada |
 
-A 09B depende de revisão e autorização explícita. Consulte as [referências artísticas](ART_GUIDE.md) e as [pendências técnicas](KNOWN_ISSUES.md).
+O responsável aprovou definitivamente a 09A para desenvolvimento local, incluindo a 09A.1 R1 e o encerramento técnico. Consulte as [referências artísticas](ART_GUIDE.md) e as [pendências técnicas](KNOWN_ISSUES.md).

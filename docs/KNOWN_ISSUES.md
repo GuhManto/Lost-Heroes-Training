@@ -1,5 +1,13 @@
 # Pendências conhecidas
 
+## Exploração · 09B.1
+
+- Validar saída e isolamento com dois clientes reais no mesmo servidor. A simulação usou duas instâncias e um sinal local. O segundo Play confirmou o reinício da sessão.
+- Testar aparelhos físicos e carga simultânea. O ensaio geométrico em [WORLD_09A](WORLD_09A.md) exclui rede, renderização e processamento de avatares.
+- Saltos inteiros entre duas amostras podem atravessar um ponto sem registrar visita. O aviso regional também exige estabilidade. Reavaliar se houver mudanças de velocidade ou recompensas futuras. A persistência das descobertas segue em aberto.
+
+## Demais pendências
+
 Prioridade sugerida para revisão. Alta indica risco para dados, distribuição ou validação de produção. Média afeta qualidade ou escopo. Baixa indica melhoria de fluxo. Uma validação ausente não demonstra defeito.
 
 | Nº | Importância | Situação | Evidência ou decisão necessária |

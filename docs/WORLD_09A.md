@@ -1,6 +1,24 @@
 # Fundação do mundo 3D · 09A
 
-O responsável aprovou o planejamento espacial, a organização e a estrutura funcional da 09A. A 09A.1 preserva essa planta e submete o [kit Vale](../assets/blender/world/README.md) à revisão artística e técnica. Nomes e arte permanecem provisórios. A 09B continua bloqueada. As seções da 09A documentam o ponto de partida. Os resultados da troca de visuais estão no fim deste documento.
+O responsável aprovou a 09A completa para desenvolvimento local, incluindo o [kit Vale](../assets/blender/world/README.md), a R1 e o encerramento técnico. Os bloqueios citados nos relatórios históricos foram superados apenas para a 09B.1. A 09B.2 permanece bloqueada.
+
+## Exploração sobre o layout existente · 09B.1
+
+| Região provisória | Tipo | Pontos e raios em studs |
+|---|---|---|
+| SurvivorVillage · Vila dos Sobreviventes | Segura | Praça central 19, ponto de invocação 12, pátio de treinamento 21 |
+| RiverCrossing · Travessia do Rio | Trânsito seguro | Ponte 11 |
+| EchoForest · Floresta dos Ecos | Exploração | Entrada da floresta 9, clareira do Saqueador 21, ruínas 24, clareira do Colosso 29, portão fechado 13 |
+
+RegionCatalog conserva os volumes originais de combate. Nas faces compartilhadas a vila prevalece em Z = −90 e a floresta em Z = −122. Os pontos usam distância 3D dentro da região. A travessia cobre também o leito do rio, sem alteração física.
+
+### Evidência local
+
+Em Play, ida e volta a pé pela ponte, nove visitas, renascimento com histórico, área sem região e saltos entre clareiras. Doze trocas rápidas na fronteira geraram um aviso. Quatro retornos à praça com acompanhantes diferentes não repetiram a descoberta. As 54 amostras dos volumes de encontro passaram. O boneco perdeu 18 HP e saiu da seleção fora do pátio. O Colosso caiu de 245 para 221 HP. O Saqueador concedeu 25 XP e 20 de ouro e reapareceu com outro ID. A alteração local de CurrentRegion não autorizou um ataque fora do pátio.
+
+Após reabrir, novo Play em Galaxy S25 Ultra simulado, área de câmera 685 × 338 em paisagem. Histórico reiniciado, avisos visíveis e perfil v4 em memória. Simulação de duas identidades isoladas com sinal de saída verificou a remoção sucessiva das entradas. Sem dois clientes simultâneos.
+
+No servidor do Studio, cinco lotes de 100 mil posições em X = 0, Y = 3 e Z de 0 a −449, incluindo todos os testes de raio da região sem pular visitados. Médias de 1,10 / 1,31 / 1,12 / 0,98 / 0,79 µs por posição. Mediana de 1,10 µs. Exclui busca do avatar, atributos, rede e interface.
 
 ![Planta em escala do blockout](WORLD_09A.svg)
 

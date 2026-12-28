@@ -324491,6 +324491,121 @@ end)
 					<UniqueId name="UniqueId">06e03ba8a4fc45780b434f0a00001a58</UniqueId>
 				</Properties>
 			</Item>
+			<Item class="LocalScript" referent="RBX888EF1C66789427587B73A64048571CF">
+				<Properties>
+					<ProtectedString name="Source"><![CDATA[--!strict
+local Players = game:GetService("Players")
+local Tween = game:GetService("TweenService")
+local catalog = require(game.ReplicatedStorage:WaitForChild("RegionCatalog"))
+local gui = Players.LocalPlayer:WaitForChild("PlayerGui")
+local hud = gui:WaitForChild("HeroUI") :: ScreenGui
+local shade = hud:WaitForChild("Shade") :: Frame
+
+local panel = Instance.new("CanvasGroup")
+panel.Name = "ExplorationNotice"
+panel.Visible = false
+panel.GroupTransparency = 1
+panel.AnchorPoint = Vector2.new(.5,0)
+panel.Size = UDim2.new(.82,0,0,54)
+panel.BackgroundColor3 = Color3.fromHex("14242D")
+panel.BackgroundTransparency = .12
+panel.BorderSizePixel = 0
+panel.Parent = hud
+Instance.new("UICorner",panel).CornerRadius = UDim.new(0,10)
+Instance.new("UISizeConstraint",panel).MaxSize = Vector2.new(286,54)
+local rim = Instance.new("UIStroke",panel)
+rim.Transparency = .53
+local function label(y: number, height: number, size: number): TextLabel
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Position = UDim2.new(0,10,0,y)
+	l.Size = UDim2.new(1,-20,0,height)
+	l.Font = Enum.Font.GothamMedium
+	l.TextColor3 = Color3.fromRGB(252,249,238)
+	l.TextScaled = true
+	Instance.new("UITextSizeConstraint",l).MaxTextSize = size
+	l.Parent = panel
+	return l
+end
+local title = label(4,26,18)
+title.Name = "Title"
+local caption = label(30,18,12)
+caption.Name = "Caption"
+
+local queue: {{name: string, caption: string, color: Color3, region: string?}} = {}
+local busy = false
+local function drain()
+	if busy or shade.Visible or not hud.Enabled then return end
+	busy = true
+	task.spawn(function()
+		while #queue > 0 and not shade.Visible and hud.Enabled do
+			local item = table.remove(queue,1)
+			if not item or (item.region and item.region ~= gui:GetAttribute("CurrentRegion")) then continue end
+			title.Text = item.name
+			caption.Text = item.caption
+			caption.TextColor3 = item.color
+			rim.Color = item.color
+			panel.Position = UDim2.new(.5,0,0,if Players.LocalPlayer:GetAttribute("CombatTarget") then 59 else 9)
+			panel.Visible = true
+			Tween:Create(panel,TweenInfo.new(.18),{GroupTransparency=0}):Play()
+			task.wait(1.85)
+			local fade = Tween:Create(panel,TweenInfo.new(.35),{GroupTransparency=1})
+			fade:Play()
+			fade.Completed:Wait()
+			panel.Visible = false
+		end
+		busy = false
+	end)
+end
+
+local recent: {[string]: number} = {}
+local version = 0
+local function regionChanged()
+	version += 1
+	local ticket = version
+	local id = gui:GetAttribute("CurrentRegion")
+	if not id then return end
+	task.delay(.32,function()
+		if ticket ~= version then return end
+		local region = catalog.ById[id]
+		if not region or os.clock() < (recent[id] or 0) then return end
+		recent[id] = os.clock() + 6
+		table.insert(queue,1,{name=region.Name,caption=region.Presentation.Caption,color=region.Presentation.Accent,region=id})
+		drain()
+	end)
+end
+gui:GetAttributeChangedSignal("CurrentRegion"):Connect(regionChanged)
+regionChanged()
+for id, point in catalog.Points do
+	local key = "Visited_" .. id
+	local function reveal()
+		if not gui:GetAttribute(key) then return end
+		table.insert(queue,{name=point.Name,caption="Local descoberto",color=Color3.fromHex("FFDB91")})
+		task.delay(.4,drain)
+	end
+	gui:GetAttributeChangedSignal(key):Connect(reveal)
+	reveal()
+end
+shade:GetPropertyChangedSignal("Visible"):Connect(function()
+	if shade.Visible then panel.Visible = false else drain() end
+end)
+hud:GetPropertyChangedSignal("Enabled"):Connect(drain)
+]]></ProtectedString>
+					<bool name="Disabled">false</bool>
+					<Content name="LinkedSource"><null></null></Content>
+					<token name="RunContext">0</token>
+					<string name="ScriptGuid">{FE4267D4-9E05-41EA-82BD-68DDDA1EDF14}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">ExplorationController</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">41b6fb2a7c361a360b438f7000001f82</UniqueId>
+				</Properties>
+			</Item>
 		</Item>
 		<Item class="StarterCharacterScripts" referent="RBX81CE42B3046C419293A8451E53B7D713">
 			<Properties>
@@ -326434,6 +326549,120 @@ return table.freeze({Entries = table.freeze(entries), resolve = resolve})
 				</Properties>
 			</Item>
 		</Item>
+		<Item class="ModuleScript" referent="RBX9C4CABF01E8046CFAF8A8D051C66BC62">
+			<Properties>
+				<Content name="LinkedSource"><null></null></Content>
+				<ProtectedString name="Source"><![CDATA[--!strict
+local V = Vector3.new
+export type Bounds = {Center: Vector3, HalfSize: Vector3}
+export type Requirement = {Kind: "Progression" | "Quest" | "Story" | "Boss" | "Special", Key: string}
+export type Point = {Id: string, Name: string, RegionId: string, Position: Vector3, Radius: number}
+export type Region = {
+	Id: string, Name: string, Description: string, Kind: string, Bounds: Bounds,
+	Links: {string}, Requirements: {Requirement}?, Presentation: {Caption: string, Accent: Color3},
+	Points: {Point}, Encounters: {[string]: {Origin: Vector3, Region: Bounds}},
+}
+
+local function box(center: Vector3, half: Vector3): Bounds
+	return table.freeze({Center = center, HalfSize = half})
+end
+
+local forest = box(V(0, 7, -272), V(150, 16, 150))
+local training = box(V(51, 3, -31), V(25, 12, 24))
+local function point(region: string, id: string, name: string, position: Vector3, radius: number): Point
+	return table.freeze({Id=id, Name=name, RegionId=region, Position=position, Radius=radius})
+end
+
+-- A ordem resolve faces compartilhadas. A floresta inclui Z = -122.
+local regions: {Region} = {
+	{
+		Id="EchoForest", Name="Floresta dos Ecos", Kind="Exploration", Bounds=forest,
+		Description="Trilhas entre clareiras, ruínas e um portão fechado.",
+		Links={"RiverCrossing"}, Presentation={Caption="Região de exploração", Accent=Color3.fromHex("9DE7BC")},
+		Encounters={
+			Raider={Region=forest, Origin=V(-30,3,-188)},
+			Brute={Region=forest, Origin=V(40,11,-315)},
+		},
+		Points={
+			point("EchoForest","ForestGate","Entrada da floresta",V(0,3,-126),9),
+			point("EchoForest","RaiderGlade","Clareira do Saqueador",V(-30,3,-188),21),
+			point("EchoForest","BrokenCourt","Ruínas",V(-73,11,-304),24),
+			point("EchoForest","IronGlade","Clareira do Colosso",V(40,11,-315),29),
+			point("EchoForest","DungeonReserve","Portão fechado",V(-25,11,-385),13),
+		},
+	},
+	{
+		Id="SurvivorVillage", Name="Vila dos Sobreviventes", Kind="Safe",
+		Bounds=box(V(0,8,0), V(90,24,90)), Links={"RiverCrossing"},
+		Description="Refúgio e pátio de treinamento ao sul do rio.",
+		Presentation={Caption="Zona segura", Accent=Color3.fromHex("FFD186")},
+		Encounters={Dummy={Region=training, Origin=V(52,3,-38)}},
+		Points={
+			point("SurvivorVillage","Plaza","Praça central",V(0,3,0),19),
+			point("SurvivorVillage","Summon","Ponto de invocação",V(-51,3,-28),12),
+			point("SurvivorVillage","Training","Pátio de treinamento",training.Center,21),
+		},
+	},
+	{
+		Id="RiverCrossing", Name="Travessia do Rio", Kind="Transit",
+		Bounds=box(V(0,5,-106), V(150,20,16)), Links={"SurvivorVillage","EchoForest"},
+		Description="Ponte e leito do rio entre a vila e a floresta.",
+		Presentation={Caption="Travessia segura", Accent=Color3.fromHex("91E4F7")},
+		Encounters={}, Points={point("RiverCrossing","Bridge","Ponte",V(0,3,-106),11)},
+	},
+}
+
+local byId: {[string]: Region} = {}
+local points: {[string]: Point} = {}
+local encounters: {[string]: {Region: Bounds, Origin: Vector3}} = {}
+for _, region in regions do
+	assert(not byId[region.Id])
+	byId[region.Id] = region
+	for kind, encounter in region.Encounters do
+		assert(not encounters[kind])
+		encounters[kind] = table.freeze(encounter)
+	end
+	for _, p in region.Points do
+		assert(not points[p.Id] and p.RegionId == region.Id and p.Radius > 0)
+		points[p.Id] = p
+	end
+	table.freeze(region.Points)
+	table.freeze(region.Encounters)
+	table.freeze(region.Links)
+	table.freeze(region.Presentation)
+	table.freeze(region)
+end
+
+local function contains(bounds: Bounds, position: Vector3): boolean
+	local d = (position - bounds.Center):Abs()
+	local h = bounds.HalfSize
+	return d.X <= h.X and d.Y <= h.Y and d.Z <= h.Z
+end
+
+local function locate(position: Vector3): Region?
+	for _, region in regions do
+		if contains(region.Bounds, position) then return region end
+	end
+	return nil
+end
+
+return table.freeze({
+	ById=table.freeze(byId), Points=table.freeze(points), Encounters=table.freeze(encounters),
+	contains=contains, locate=locate, Interval=0.15,
+})
+]]></ProtectedString>
+				<string name="ScriptGuid">{F2CFF710-5451-449D-B44D-6716022AB5EE}</string>
+				<BinaryString name="AttributesSerialize"></BinaryString>
+				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+				<bool name="DefinesCapabilities">false</bool>
+				<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+				<string name="Name">RegionCatalog</string>
+				<BinaryString name="SerializedOverrides"></BinaryString>
+				<int64 name="SourceAssetId">-1</int64>
+				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				<UniqueId name="UniqueId">41b6fb2a7c361a360b438f7000001f7e</UniqueId>
+			</Properties>
+		</Item>
 	</Item>
 	<Item class="ServerScriptService" referent="RBX6583AACE07B24B41B573FEF6EA2DD13A">
 		<Properties>
@@ -328319,25 +328548,12 @@ return Entities
 					<Properties>
 						<Content name="LinkedSource"><null></null></Content>
 						<ProtectedString name="Source"><![CDATA[--!strict
--- Volumes do blockout em studs. A ponte termina em Z = -122.
-local training = table.freeze({
-	Center = Vector3.new(51, 3, -31),
-	HalfSize = Vector3.new(25, 12, 24),
-})
-local forest = table.freeze({
-	Center = Vector3.new(0, 7, -272),
-	HalfSize = Vector3.new(150, 16, 150),
-})
-
+local Catalog = require(game.ReplicatedStorage.RegionCatalog)
 return table.freeze({
 	TargetMode = "Manual",
 	Step = 0.05,
 	-- Um ponto por tipo, pois a reposição de vidas é indexada pelo tipo.
-	Encounters = table.freeze({
-		Dummy = table.freeze({Region = training, Origin = Vector3.new(52, 3, -38)}),
-		Raider = table.freeze({Region = forest, Origin = Vector3.new(-30, 3, -188)}),
-		Brute = table.freeze({Region = forest, Origin = Vector3.new(40, 11, -315)}),
-	}),
+	Encounters = Catalog.Encounters,
 	SelectDistance = 42,
 	ChaseDistance = 48,
 	EnemyLeash = 22,
@@ -328488,7 +328704,8 @@ return Damage
 				<Item class="ModuleScript" referent="RBX1A03EA59D45C4909A2C51730B23AA625">
 					<Properties>
 						<Content name="LinkedSource"><null></null></Content>
-						<ProtectedString name="Source"><![CDATA[local Config = require(script.Parent.CombatConfig)
+						<ProtectedString name="Source"><![CDATA[local Regions = require(game.ReplicatedStorage.RegionCatalog)
+local Config = require(script.Parent.CombatConfig)
 local Enemies = require(script.Parent.EnemyService)
 local Targets = {}
 
@@ -328506,10 +328723,7 @@ function Targets.inside(position: Vector3, enemy): boolean
 	if not encounter then
 		return false
 	end
-	local region = encounter.Region
-	local d = (position - region.Center):Abs()
-	local half = region.HalfSize
-	return d.X <= half.X and d.Z <= half.Z and d.Y <= half.Y
+	return Regions.contains(encounter.Region, position)
 end
 
 function Targets.allowed(root: BasePart, enemy, limit: number): boolean
@@ -329909,6 +330123,76 @@ return Rewards
 					</Properties>
 				</Item>
 			</Item>
+		</Item>
+		<Item class="Script" referent="RBXA33905E412F446248DB9ED71F5DD3C65">
+			<Properties>
+				<ProtectedString name="Source"><![CDATA[--!strict
+local Players = game:GetService("Players")
+local Catalog = require(game.ReplicatedStorage.RegionCatalog)
+
+-- O servidor mantém o histórico. Atributos em PlayerGui servem apenas à apresentação.
+type Visit = {seen: {[string]: boolean}, current: string?, gui: PlayerGui?}
+local sessions: {[Player]: Visit} = {}
+Players.PlayerRemoving:Connect(function(player)
+	sessions[player] = nil
+end)
+
+local function sample(player: Player)
+	local gui = player:FindFirstChildOfClass("PlayerGui")
+	if not gui then return end
+	local state = sessions[player]
+	if not state then
+		state = {seen={}, current=nil, gui=nil}
+		sessions[player] = state
+	end
+	if state.gui ~= gui then
+		state.gui = gui
+		state.current = nil
+		for id in state.seen do gui:SetAttribute("Visited_" .. id, true) end
+	end
+	local avatar = player.Character
+	local humanoid = avatar and avatar:FindFirstChildOfClass("Humanoid")
+	local root = avatar and avatar:FindFirstChild("HumanoidRootPart")
+	local position = if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 then root.Position else nil
+	local region = if position then Catalog.locate(position) else nil
+	local id = if region then region.Id else nil
+	if state.current ~= id then
+		state.current = id
+		gui:SetAttribute("CurrentRegion", id)
+	end
+	if region and position then
+		for _, point in region.Points do
+			if state.seen[point.Id] then continue end
+			local delta = position - point.Position
+			if delta:Dot(delta) <= point.Radius * point.Radius then
+				state.seen[point.Id] = true
+				gui:SetAttribute("Visited_" .. point.Id, true)
+			end
+		end
+	end
+end
+
+while true do
+	debug.profilebegin("Exploration")
+	for _, player in Players:GetPlayers() do sample(player) end
+	debug.profileend()
+	task.wait(Catalog.Interval)
+end
+]]></ProtectedString>
+				<bool name="Disabled">false</bool>
+				<Content name="LinkedSource"><null></null></Content>
+				<token name="RunContext">0</token>
+				<string name="ScriptGuid">{18F29B35-0F57-4B43-8C8A-E4D6CD0BBE3D}</string>
+				<BinaryString name="AttributesSerialize"></BinaryString>
+				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+				<bool name="DefinesCapabilities">false</bool>
+				<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+				<string name="Name">ExplorationServer</string>
+				<BinaryString name="SerializedOverrides"></BinaryString>
+				<int64 name="SourceAssetId">-1</int64>
+				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				<UniqueId name="UniqueId">41b6fb2a7c361a360b438f7000001f80</UniqueId>
+			</Properties>
 		</Item>
 	</Item>
 	<Item class="ServerStorage" referent="RBXA13857E810DD40098B23DC2B0E983D3B">

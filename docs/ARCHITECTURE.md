@@ -1,10 +1,20 @@
 # Arquitetura local
 
-Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na 09A.1 R1. Há 41 componentes de código. HeroServer é Script. HeroController, HeroGait, CombatController e WaterPresentation são LocalScripts. Os outros 36 são ModuleScripts.
+Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na 09B.1. Há 44 componentes de código. HeroServer e ExplorationServer são Scripts. HeroController, HeroGait, CombatController, WaterPresentation e ExplorationController são LocalScripts. Os outros 37 são ModuleScripts.
+
+## Exploração · 09B.1
+
+ReplicatedStorage.RegionCatalog indexa regiões, pontos e encontros. Cada região declara limites, tipo, descrição, conexões e apresentação. Requirements aceita Progression, Quest, Story, Boss e Special para uso futuro. Nenhum requisito está ativo. Para adicionar um ponto, declare um ID único, nome, região, posição e raio em studs na lista Points da região.
+
+ServerScriptService.ExplorationServer percorre os jogadores a cada 0,15 s mais o tempo de processamento. Usa a raiz do avatar vivo e testa apenas pontos ainda inéditos da região atual por distância ao quadrado. Mantém uma tabela por jogador até PlayerRemoving. Atributos CurrentRegion e Visited_<ID> em PlayerGui sinalizam mudanças ao proprietário. Nenhum remoto novo. Fora dos volumes ou sem avatar vivo a região fica ausente.
+
+StarterPlayerScripts.ExplorationController cria um aviso em HeroUI. Aguarda 0,32 s de estabilidade, suprime a mesma região por seis segundos e descarta avisos regionais obsoletos na fila. A descoberta independe desse intervalo. O servidor continua verificando as posições reais via TargetService.inside e RegionCatalog.contains a cada autorização. CombatConfig.Encounters referencia o índice do catálogo e mantém os consumidores de formação, perseguição e renascimento.
+
+## Mundo
 
 O [kit Vale](../assets/blender/world/README.md) reúne 1.515 MeshParts visuais ancoradas. Os 840 sólidos incluem 817 peças Hull_ em pastas Collision junto aos módulos e 23 apoios e estruturas mantidos. O mapa é estático. StarterPlayerScripts/WaterPresentation cria LocalWater apenas no cliente em Play, com atualização centralizada de até 24 Hz e descarte por distância. Os efeitos não participam da física, consultas ou combate.
 
-HeroFormation.safePivot aceita apoios EscortFloor e SpawnLocation. Valida a região da floresta definida em CombatConfig, quatro amostras de borda, normal, linha livre e volume ocupado, excluindo o próprio apoio da caixa. HeroMovementService separa o intervalo de tentativa de recuperação distante do intervalo de desatolamento. TargetService mantém todos os critérios de autorização de combate.
+HeroFormation.safePivot aceita apoios EscortFloor e SpawnLocation. Valida a região da floresta definida em RegionCatalog via CombatConfig, quatro amostras de borda, normal, linha livre e volume ocupado, excluindo o próprio apoio da caixa. HeroMovementService separa o intervalo de tentativa de recuperação distante do intervalo de desatolamento. TargetService mantém todos os critérios de autorização de combate.
 
 StarterGui/HeroUI hospeda a interface. ServerStorage contém HeroModels e EnemyModels. Workspace mantém SpawnLocation e Terrain. O [cenário estático](WORLD_09A.md) fica em World, com Regions, RiverCrossing e Perimeter. ActiveHeroes e Enemies continuam coleções de execução diretamente no Workspace. O avatar permanece independente do acompanhante.
 
