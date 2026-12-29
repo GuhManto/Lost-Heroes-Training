@@ -1,5 +1,9 @@
 # Regressão local · 09B.3
 
+## R2 · QA privada
+
+Execute [SummonRecovery09B3R2](SummonRecovery09B3R2.luau) no cliente solo de Studio com Kael equipado. Varie first e last em pares de 1 a 12. Registre caso, obstáculo, distância inicial, segundos até menos de 14 studs, distância aos 4 s (zero se já terminou), segundos até repouso, Idle, Recovering, maior passo e distância final. Exclua falhas de preparação. [QALocal](qa/QALocal.client.luau) pertence somente à QA. Veja o [protocolo](../docs/VALIDACAO_EXTERNA.md).
+
 Use o lugar local, no Studio, com DataConfig.StudioMode em Memory. Confira o Git, crie uma cópia externa e confira o SHA-256 antes de alterações. Execute cada arquivo inteiro como trecho Luau no contexto indicado pelo MCP. Para usar a Command Bar envolva o trecho em `print((function() ... end)())`. Registre os retornos e o Output com a revisão e o dispositivo. Uma exceção interrompe o caso. Separe indisponibilidade de execução de falha observada.
 
 1. **Edit**. Execute [World09B2R1](World09B2R1.luau) e [Resources](Resources09B3.luau). Exija gaps e bad vazios, 1.632 raios, 1.576 visuais e sucesso das 52 referências únicas. Verifique o resultado após fechar e reabrir.

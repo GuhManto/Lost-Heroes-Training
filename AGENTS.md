@@ -1,5 +1,7 @@
 # Instruções para Lost Heroes Training
 
+Defeitos comprovados e validações obrigatórias permanecem na etapa de origem até correção e verificação ou decisão explícita do responsável. Nunca os transfira automaticamente. Para testes externos, reutilize exclusivamente a [QA privada](docs/VALIDACAO_EXTERNA.md) com autorização vigente e confirme os IDs antes de operar.
+
 RPG 3D no Roblox com exploração livre, coleção, treinamento individual, combate semiautomático e narrativa própria. Anime Pixel Legends inspira mecânicas. Preserve a identidade visual original do projeto.
 
 ## Autoridade e escopo

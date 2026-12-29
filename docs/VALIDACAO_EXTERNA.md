@@ -1,6 +1,20 @@
-# Protocolo externo único · 09B.3 R1
+# Protocolo externo único · 09B.3 R2
 
-**Bloqueado até autorização expressa.** Nenhuma experiência foi criada, publicada ou ligada à API. O protocolo usa um único universo privado de homologação com um só lugar inicial. Todos os ensaios reutilizam esse universo. O laboratório deve ficar fora do universo de produção, inclusive se a produção vier a ser criada depois.
+[Lost Heroes Training - QA](https://www.roblox.com/games/102104030378842) é a única experiência autorizada. Universo 10796703459, lugar 102104030378842. [Resultados](CONSOLIDACAO_09B3_R2.md).
+
+## Atualização segura
+
+1. Conferir autorização e backup externo por SHA-256. Confirmar no [Creator Hub](https://create.roblox.com/dashboard/creations/experiences/10796703459/overview) os dois campos Private, proprietário e participantes. Abrir pelo par de IDs. Guardar cópia externa da revisão publicada e manter o principal fechado.
+2. Transferir apenas diferenças revisadas. Manter QAEnvironment, bloqueio do adaptador real, catálogo experimental isolado, memória e [telemetria](../tests/qa/QALocal.client.luau). Conferir todas as fontes antes de Play. Nunca enviar o arquivo principal diretamente.
+3. Testar em Play, remover instrumentos transitórios, voltar a Edit. Confirmar de novo IDs, conta, ausência de gravações e remotos de ensaio. Usar Publish no lugar aberto. Cancelar se solicitar novo lugar, novos assets ou permissões permanentes. Conferir publicação e privacidade e entrar por servidor novo no Player.
+4. Manter API de Studio desabilitada fora do ensaio. Revogar escopos temporários e retirar testadores ao terminar. Registrar versão, resultados, erros e hashes.
+
+## Roteiro do responsável
+
+- Android e iOS, um por vez com a conta proprietária. Abra o link no Roblox, cronometre até a seleção, escolha Kael, equipe e feche o inventário. Toque QA no alto à direita. Espere o carregamento estabilizar. Se faltarem referências, feche e reabra o painel perto dos modelos. Anote Refs, FPS, P95 e MB. O painel mede janelas de dois segundos e não envia dados. A pré-carga aquece o cache. Faça a primeira inspeção antes de tocá-lo.
+- Em cada aparelho registre modelo, sistema, qualidade, resolução e tempos aos 0, 5 e 15 min. Confira iluminação, rosto, roupas, animação, arraste, câmera, bordas, inventário e Summon com ticket de teste. Cruze a ponte, veja a água, ataque e cancele por toque, vença, renasça e volte à vila. Repita em qualidade baixa e alta. Envie tabela com resultados, bateria, aquecimento, travamentos e capturas sem dados pessoais. Interrompa sob alerta térmico.
+- Para 2, 4 e 8 jogadores, aprovar previamente 1, 3 e 7 contas adicionais elegíveis. Dar somente acesso de teste e incluir IDs autorizados no controle do servidor QA durante a janela. Hoje só o proprietário entra no Player. Distribuir dispositivos, entrar na mesma instância e avançar só após passar a linha correspondente da matriz abaixo.
+- Para concorrência, separar duas contas autorizadas em dois servidores publicados do mesmo lugar, verificar JobIds distintos e simultâneos. Preparar executor efêmero somente no servidor conforme barreiras abaixo. A mantém uma chave sintética, B tenta abrir e deve falhar. Após expiração natural sem renovação, B assume e salva nova revisão. A tenta gravar snapshot antigo, deve falhar sem mudar B. B libera, outra sessão relê. Repetir encerrando A durante escrita. Abortar sem isolamento ou instâncias distintas. Remover somente chaves marcadas pela rodada, reler sem cache e retirar executor. Nunca enviar credenciais.
 
 ## Preparação e barreiras de segurança
 

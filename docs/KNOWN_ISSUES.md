@@ -1,5 +1,9 @@
 # Pendências conhecidas
 
+## Estado vigente · 09B.3 R2
+
+Consulte a [matriz de evidências](CONSOLIDACAO_09B3_R2.md). A QA existe e está privada. Continuam obrigatórios concorrência real entre servidores publicados, multiplayer externo, celulares físicos, cache frio e evicção comprovada com parâmetros originais. A investigação do hash 09B.2 R1 foi encerrada nas fontes disponíveis, sem causa atribuída. As seções anteriores são históricas.
+
 ## Atualização · 09B.3 R1
 
 A [rodada instrumentada](CONSOLIDACAO_09B3_R1.md) passou com quatro clientes de Studio em entrada escalonada. A ocorrência anterior de C4 não foi reproduzida e sua causa segue indeterminada. A disponibilidade do inimigo e a distância do acompanhante passaram a ser observadas juntas. Houve duas remoções e dois retornos reais da praça com raio de teste reduzido. O raio original foi restaurado. O LOD geométrico reduziu triângulos, com mais chamadas e sem melhora uniforme de tempo de quadro. Mantida a fidelidade automática.

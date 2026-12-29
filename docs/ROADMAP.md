@@ -29,7 +29,8 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 09B.2 R2 | [Estabilização da aproximação](../tests/WORLD_09B2R2.md) | Validada localmente, aguardando revisão |
 | 09B.3 | [Consolidação técnica](CONSOLIDACAO_09B3.md) | Parcialmente aprovada pelo responsável |
 | 09B.3 R1 | [Resolução das pendências locais](CONSOLIDACAO_09B3_R1.md) | Quatro clientes e evicção verificados localmente. Aguardando revisão e [validações externas](VALIDACAO_EXTERNA.md) |
-| 09C.1 | Início da etapa seguinte | Bloqueada até revisão e autorização |
+| 09B.3 R2 | [Homologação privada](CONSOLIDACAO_09B3_R2.md) | Parcial. Validações externas abertas |
+| 09C.1 | Início da etapa seguinte | Bloqueada até validações obrigatórias e aprovação humana |
 | 09C | Dungeons e chefes | Bloqueada até autorização |
 | 10 | História e narrativa | Não iniciada |
 | 11 | Modelagem e identidade visual | Não iniciada |

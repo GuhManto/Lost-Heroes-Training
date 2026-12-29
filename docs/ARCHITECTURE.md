@@ -1,5 +1,7 @@
 # Arquitetura local
 
+Na [QA privada](VALIDACAO_EXTERNA.md), QAEnvironment verifica universo, lugar, proprietário e jogador antes de HeroServer abrir sessão. Gameplay usa MemoryAdapter. DataStoreAdapter está bloqueado e DataConfig não contém bancos reais. Catalog e configurações de aquisição, economia e Summon restringem o conteúdo experimental ao par de IDs da QA. QALocal só mede no cliente proprietário. O executor de persistência é externo ao lugar. Essa separação não altera o arquivo principal ou o esquema v4.
+
 Na [09B.3](CONSOLIDACAO_09B3.md) os 44 componentes foram preservados. HeroCards usa o cartão compacto ao confirmar em pouca altura. ExplorationController considera a faixa de combate, a carteira e os avisos de progressão. A [suíte local](../tests/CONSOLIDACAO.md) cria o canal QAReport exclusivamente em servidor de ensaio. Nenhum remoto de teste integra o arquivo salvo.
 
 Inventário conferido em [LostHeroesTraining.rbxlx](../LostHeroesTraining.rbxlx) na 09B.1. Há 44 componentes de código. HeroServer e ExplorationServer são Scripts. HeroController, HeroGait, CombatController, WaterPresentation e ExplorationController são LocalScripts. Os outros 37 são ModuleScripts.
