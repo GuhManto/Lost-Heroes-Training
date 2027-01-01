@@ -1,4 +1,12 @@
-# Protocolo externo único · 09B.3 R2
+# Protocolo externo único · 09B.3 R3
+
+Consulte a [rodada R3](CONSOLIDACAO_09B3_R3.md) e a [suíte de Studio](../tests/README.md). Mantenha o banco da R2 encerrado. Só use o universo existente. O controle do servidor por proprietário não substitui a confirmação de privacidade no Creator Hub.
+
+### Registro no Player
+
+1. Na mesma versão, registre cliente, qualidade, resolução e duração. Grave Kael inteiro. Capture Idle na praça, Walk após poucos passos e Run em trecho livre longo. Na clareira registre CombatIdle entre ataques, Attack com a queda de HP do alvo, HitReaction com a perda de HP de Kael e Defeat ao cair diante do Colosso. Confira recuperação, equipamento e reaparecimento. Um evento de dano isolado não comprova a pose.
+2. Compare os onze pontos de [Streaming09B3](../tests/Streaming09B3.luau) por deslocamento real. Anote descobertas, região, piso, acompanhante e retorno. Marque evicção como inconclusiva sem observação correlacionada de remoção e retorno.
+3. No cliente publicado, acompanhe o painel QA por pelo menos 20 minutos. Distribua dez renascimentos, reequipamentos, combates e percursos. Registre a cada ciclo MB, P95, FPS, referências e retorno à mesma câmera na praça. Arquive avisos do console desde a entrada e confira se algum cita explicitamente recurso do jogo. Retire dados de conta e conexão dos registros compartilhados.
 
 [Lost Heroes Training - QA](https://www.roblox.com/games/102104030378842) é a única experiência autorizada. Universo 10796703459, lugar 102104030378842. [Resultados](CONSOLIDACAO_09B3_R2.md).
 

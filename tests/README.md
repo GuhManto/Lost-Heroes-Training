@@ -1,5 +1,16 @@
 # Testes
 
+## QA privada · 09B.3 R3
+
+Siga o [protocolo](../docs/VALIDACAO_EXTERNA.md). Os dois instrumentos abaixo são comandos de cliente para Play solo da QA em Memory com Kael R2 equipado pelo proprietário. Mantenha-os fora do DataModel salvo. Não execute no Player.
+
+- [KaelPose09B3R3](qa/KaelPose09B3R3.luau) testa seleção de sete poses e variação de Transform nas juntas de uma cópia sem Parent, com velocidade, HP, estado e contato sintéticos. Exige pelo menos uma junta alterada por caso e valores finitos. No Player, registre vídeo separado de cada animação.
+- [Soak09B3R3](qa/Soak09B3R3.luau) faz dez ciclos de dois minutos. Comece com perfil novo. O retorno inicial indica apenas início. Consulte `game.Players.LocalPlayer.SoakR3:GetAttributes()` no cliente após 1.200 segundos. O relatório sobrevive ao respawn. Stop descarta a pasta. Não execute outros ensaios de movimento em paralelo.
+
+Exija endState igual a finished e dez entradas cycle com 11 descobertas acumuladas, queda de HP do Saqueador e uma entidade da instância correta. A descoberta é cumulativa. Para cada active e rest, leia segundos, MB, contagem de entidades, remoções e adições em World. Compare descansos equivalentes. As amostras mb0 a mb119 têm espaçamento nominal de dez segundos. Uma adição isolada não comprova evicção. Confira a mesma instância nos dois lados e o piso na chegada.
+
+Para conferir somente a sobrevivência da coleta, use quick igual a true na cópia em execução. Verifique cycle1 e rest1 após 60 segundos. Esse modo não comprova estabilidade. Registre também as rejeições em repouso com perfil já escolhido. Espere AlreadyChosen em Choose repetido, NotOwned em Equip com ID inexistente, InvalidTarget em Target inválido e InvalidAction em Grant. Compare Read antes e depois, inclusive equipe, inventário, ouro e tickets.
+
 A [revisão 09B.3 R1](../docs/CONSOLIDACAO_09B3_R1.md) acrescenta as rotinas de streaming e LOD. Para multiplayer, use o [comando com entrada escalonada](CONSOLIDACAO.md). Não instale instrumentos na execução normal.
 
 Comece pela [suíte de consolidação 09B.3](CONSOLIDACAO.md). Os arquivos de teste ficam fora do DataModel salvo.

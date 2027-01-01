@@ -30,6 +30,7 @@ Aprovação local descreve o escopo de desenvolvimento. As [pendências](KNOWN_I
 | 09B.3 | [Consolidação técnica](CONSOLIDACAO_09B3.md) | Parcialmente aprovada pelo responsável |
 | 09B.3 R1 | [Resolução das pendências locais](CONSOLIDACAO_09B3_R1.md) | Quatro clientes e evicção verificados localmente. Aguardando revisão e [validações externas](VALIDACAO_EXTERNA.md) |
 | 09B.3 R2 | [Homologação privada](CONSOLIDACAO_09B3_R2.md) | Parcial. Validações externas abertas |
+| 09B.3 R3 | [Retomada da homologação](CONSOLIDACAO_09B3_R3.md) | Parcial. Kael R2 mantido, migração R15 cancelada. Pendências externas permanecem na 09B.3 |
 | 09C.1 | Início da etapa seguinte | Bloqueada até validações obrigatórias e aprovação humana |
 | 09C | Dungeons e chefes | Bloqueada até autorização |
 | 10 | História e narrativa | Não iniciada |

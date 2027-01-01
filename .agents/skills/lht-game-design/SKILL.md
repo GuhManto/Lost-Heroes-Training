@@ -9,6 +9,9 @@ description: "Use no Lost Heroes Training para revisar propostas de balanceament
 Distinguir direção aprovada, parâmetros atuais e propostas ao avaliar uma mecânica. A decisão explícita mais recente do responsável prevalece. Esta skill não libera etapas futuras.
 
 ## Procedimento
+
+Kael R2 do Blender permanece oficial com rig R6 e sete movimentos. A reformulação e a migração R15 foram canceladas na 09B.3 R3. Preserve os estudos exclusivamente no Sandbox.
+
 1. Compare a proposta com o catálogo e as regras da versão local. Identifique o problema do jogador e os sistemas atingidos. Registre o cenário atual antes de propor alterações.
 2. Preserve o RPG 3D de exploração livre, identidade própria e heróis estilizados. Anime Pixel Legends inspira mecânicas e progressão. Não copie personagens, arte ou interfaces. Pixel art não é obrigatória.
 3. O avatar continua sob controle do jogador. Os heróis independentes acompanham o dono, recebem seleção manual de alvo e executam combate semiautomático. Cada cópia progride individualmente. Respeite o treinamento, a coleção, o Summon e as missões exclusivas. Outras atividades e cutscenes sobre a derrota e recuperação dos heróis perdidos são direções futuras.

@@ -121,6 +121,37 @@ Para decoração simples, E permite cores nativas automatizadas e C dispensa ima
 
 Hipóteses a medir em novas amostras quando autorizadas — materiais reutilizáveis em construções, cores de vértice em vegetação, atlas PBR em armas e armaduras e personagens com deformação por ossos. Sem orçamento universal ou resultado de desempenho mobile. Consulte as [pendências](KNOWN_ISSUES.md).
 
+## Kael · decisão da 09B.3 R3
+
+O responsável cancelou a reformulação e a migração para R15. Manter [Kael R2](#kael-r2-no-projeto-principal), produzido no Blender, com rig R6 e os sete movimentos existentes. Permanecem as diretrizes de personagens originais acima. Preservar todas as alternativas exclusivamente no Sandbox.
+
+### Histórico arquivado do estudo R15
+
+Os registros abaixo permitem identificar as prévias descartadas. Nenhum item do catálogo integra o herói oficial.
+
+No Sandbox local, abrir `Workspace.KaelR15` a 1.200 studs de altura. A usa túnica, cachecol vivo e espada curta. B usa roupa de guilda, olhos dourados e espada medieval embainhada. Player é a referência de escala do avatar da conta. As espadas são acessórios de cintura para avaliar a aparência em repouso. A mão esquerda fica próxima da arma e requer revisão em movimento.
+
+### Dependências do catálogo
+
+| HumanoidDescription | A | B |
+|---|---|---|
+| HairAccessory | 14809972296 · Vala UGC | 11899495404 · bankwear |
+| FaceAccessory | 137027561361328 · NapCall Fan Group | 18685867307 · Rektway |
+| Shirt | 77317482485147 · po_or | 124305015471824 · Chapeau Lodge |
+| Pants | 3424271939 · Blotnik | 3424271939 · Blotnik |
+| NeckAccessory | 12484373570 · Kelvingts | 77554427461904 · Hungs UGC |
+| WaistAccessory | 18621272441 · Smooths Basement | 18484428324 · Smooths Basement |
+
+Base ROBLOX Boy de Roblox, pacote 109. Torso 376532000, braços esquerdo e direito 376530220 e 376531012, pernas esquerda e direita 376531300 e 376531703. Altura 1,04, largura 0,91, profundidade 0,92, cabeça 1, tipo corporal 0,45 e proporção 0,65. Pele RGB (248, 194, 149). Gerar via `Players:CreateHumanoidModelFromDescriptionAsync` com R15 e `AssetTypeVerification.Always`. Na prévia local, limpar `Head.TextureID` da cabeça padrão após a geração para evitar marcas da expressão original sobre os olhos. Raiz ancorada e sem scripts internos.
+
+O AvatarEditorService indicou pacote adquirido e onze itens individuais disponíveis em ShopAndAllExperiences, sem restrições listadas e sem propriedade pela conta. Carregamento confirmado localmente. Antes de distribuir, rever disponibilidade e direitos de uso de cada item. Nenhuma compra ou publicação.
+
+### Limites da prévia
+
+Após reabrir o Sandbox, as prévias estáticas apareceram em Play junto ao spawn, com câmera padrão de 70° e HeroUI oculta apenas para a captura. A posição em Play foi temporária. A pasta de exposição não integra o registro de heróis.
+
+HeroGait e KaelPose esperam juntas R6 como Right Shoulder, Right Hip, RootJoint e Grip. O R15 gerado usa AnimationConstraint nos ombros e divide tronco e membros. Uma futura integração precisa adaptar as poses, a empunhadura e a sincronização do impacto, validar HipHeight, colisões e navegação e manter o caminho R6 dos demais heróis. Não houve migração nem teste de combate com R15.
+
 ## Kael no Sandbox
 
 O jovem espadachim aventureiro usa casaco curto vermelho com transpasse, faixa, couro, ombreira única e espada de uma mão. A assimetria e os fechos sugerem a influência oriental. Preservar o rosto confiante, as mechas castanhas, a silhueta ágil, o vermelho, o corte da roupa e a espada. Proteções, adornos, tecidos, bainha, acabamento da espada, efeitos e movimentos admitem variações futuras sujeitas a aprovação.

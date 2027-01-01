@@ -2,6 +2,8 @@
 
 ## Direção aprovada
 
+- 09B.3 R3 · Reformulação cancelada pelo responsável. Preservar [Kael R2 do Blender](ART_GUIDE.md#kael-r2-no-projeto-principal), rig R6, HeroGait e as sete animações de KaelPose. Cancelada a migração R15. As variantes ficam arquivadas no Sandbox. A decisão artística não encerra a homologação.
+
 - Manter o projeto principal em 3D, com exploração livre e identidade visual própria. Anime Pixel Legends inspira mecânicas e progressão. Pixel art é opcional.
 - Preservar o avatar e os acompanhantes independentes, combate semiautomático e progressão individual por cópia.
 - Manter Atacante, Defensor, Suporte e Velocista com três subclasses por classe. Guardião foi excluído. Consulte a [lista e os efeitos](GAME_DESIGN.md).

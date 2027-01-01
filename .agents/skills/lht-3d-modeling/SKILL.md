@@ -9,6 +9,9 @@ description: "Use no Lost Heroes Training para criar ou revisar modelos 3D origi
 Produza um modelo editável e verifique a fidelidade entre programas no escopo solicitado. Em revisão, inspecione sem modificar. Prevalece a decisão explícita mais recente do responsável. Esta skill não libera etapas futuras.
 
 ## Procedimento
+
+Na 09B.3 R3 o responsável manteve Kael R2 do Blender, rig R6 e sete animações. Preserve os editáveis e o acabamento aprovado. A migração R15 foi cancelada. Mantenha as variações experimentais apenas no Sandbox.
+
 1. Pelo Blender MCP, consulte get_addon_status e get_scene_info. Confira arquivo, cena, seleção, modo e alterações não salvas. Isole o trabalho e preserve os originais. Use nomes inéditos e restaure a cena anterior. Confirme referências visuais aprovadas, função, tamanho em studs e frente.
 2. Defina orçamento por categoria antes de detalhar. Para adereços repetidos e vegetação, estime triângulos por unidade × cópias visíveis, materiais e transparência. Para estruturas modulares, estime por trecho e por vista. Para peças de destaque, preserve a silhueta na distância de câmera prevista. Para personagens, acrescente deformação, ossos e animações simultâneas. Registre meta numérica proposta e custo agregado, valide com medições e confira limites atuais do tipo de asset no Creator Hub.
 3. Modele de forma convencional ou procedural com recursos nativos. Agrupe peças por função e material, com nomes estáveis entre programas. Remova faces internas dispensáveis, vértices soltos e degenerações. Inspecione normais, bordas, triangulação, transformações e pivô. Para objetos apoiados, considere a origem na base. Verifique UVs, densidade, costuras e texturas quando usadas.

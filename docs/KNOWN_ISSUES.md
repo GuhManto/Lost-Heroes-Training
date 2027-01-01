@@ -1,6 +1,10 @@
 # Pendências conhecidas
 
-## Estado vigente · 09B.3 R2
+## Estado vigente · 09B.3 R3
+
+Consulte os [ensaios e limites da R3](CONSOLIDACAO_09B3_R3.md). O Player registrou um aviso de Wrap-deformer sem identificar a malha. Verificar em cache frio com outro avatar autorizado antes de atribuir a origem. Manter em aberto evidência visual das sete animações, percurso externo, evicção, disputa real entre servidores, 2/4/8 jogadores, outro computador e Android/iOS físicos. A 09C.1 permanece bloqueada.
+
+## Histórico · 09B.3 R2
 
 Consulte a [matriz de evidências](CONSOLIDACAO_09B3_R2.md). A QA existe e está privada. Continuam obrigatórios concorrência real entre servidores publicados, multiplayer externo, celulares físicos, cache frio e evicção comprovada com parâmetros originais. A investigação do hash 09B.2 R1 foi encerrada nas fontes disponíveis, sem causa atribuída. As seções anteriores são históricas.
 
